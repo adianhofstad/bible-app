@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Word — King James Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --parchment:#FAF6F0;--cream:#FFF9F2;--warm:#F3EDE3;
+  --wine:#6B2D3E;--wine-lt:#8B3D50;--wine-glow:rgba(107,45,62,.07);
+  --gold:#B8943E;--gold-soft:#D4B86A;--gold-glow:rgba(184,148,62,.1);
+  --green:#3D9E5C;--green-glow:rgba(61,158,92,.08);
+  --purple:#7B5FC7;--purple-glow:rgba(123,95,199,.08);
+  --ink:#2C2420;--ink2:#5C504A;--ink3:#9A8E86;--ink4:#C4BBB2;
+  --r:14px;--r2:20px;
+  --fd:'Cormorant Garamond',Georgia,serif;
+  --fb:'Lora',Georgia,serif;
+  --fu:'DM Sans',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--parchment);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;background:rgba(250,246,240,.9);backdrop-filter:blur(20px);border-bottom:1px solid rgba(44,36,32,.05)}
+.nav-left{display:flex;align-items:center;gap:1.8rem}
+.brand{font-family:var(--fd);font-size:1.35rem;font-weight:700;color:var(--wine);cursor:pointer}
+.brand span{color:var(--gold)}
+.nav-links{display:flex;gap:.3rem;list-style:none}
+.nav-links a{font-family:var(--fu);font-size:.78rem;font-weight:600;color:var(--ink3);text-decoration:none;padding:.4rem .8rem;border-radius:100px;cursor:pointer;transition:all .25s;letter-spacing:.02em}
+.nav-links a:hover{color:var(--ink2)}
+.nav-links a.active{background:var(--wine);color:var(--cream)}
+.nav-badges{display:flex;gap:.5rem;align-items:center}
+.badge{display:flex;align-items:center;gap:.25rem;font-family:var(--fu);font-size:.72rem;font-weight:700;padding:.3rem .6rem;border-radius:100px}
+.badge-streak{background:rgba(240,160,50,.1);color:#C48820}
+.badge-xp{background:var(--purple-glow);color:var(--purple)}
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:6px;flex-direction:column;gap:5px}
+.hamburger span{display:block;width:20px;height:2px;background:var(--ink);border-radius:2px;transition:.3s}
+
+.view{display:none}.view.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.pad{max-width:860px;margin:0 auto;padding:5rem 1.5rem 3rem}
+
+.hero{padding:6rem 1.5rem 3rem;text-align:center;max-width:660px;margin:0 auto}
+.hero-icon{width:48px;height:48px;margin:0 auto 1rem;opacity:.45}
+.hero-icon svg{width:100%;height:100%}
+.hero h1{font-family:var(--fd);font-size:clamp(2.4rem,5vw,3.8rem);font-weight:700;color:var(--wine);line-height:1.08;margin-bottom:.8rem}
+.hero h1 em{font-style:italic;color:var(--gold);font-weight:500}
+.hero-sub{font-size:1rem;color:var(--ink2);line-height:1.7;margin-bottom:2rem}
+.hero-btns{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
+.btn{font-family:var(--fu);font-size:.8rem;font-weight:700;padding:.7rem 1.6rem;border-radius:100px;border:none;cursor:pointer;transition:all .3s;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem}
+.btn-w{background:var(--wine);color:var(--cream)}.btn-w:hover{background:var(--wine-lt);transform:translateY(-1px);box-shadow:0 6px 20px rgba(107,45,62,.18)}
+.btn-o{background:var(--warm);color:var(--ink);border:1px solid rgba(44,36,32,.06)}.btn-o:hover{background:var(--cream);transform:translateY(-1px)}
+
+.stats{display:flex;gap:.6rem;justify-content:center;margin:1.5rem auto 0;flex-wrap:wrap}
+.stat{background:var(--cream);border:1px solid rgba(44,36,32,.04);border-radius:var(--r);padding:.7rem 1.2rem;text-align:center;min-width:100px}
+.stat-n{font-family:var(--fu);font-size:1.1rem;font-weight:800;line-height:1}
+.stat-l{font-family:var(--fu);font-size:.62rem;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-top:.15rem}
+
+.verse-bar{background:var(--wine);color:var(--cream);text-align:center;padding:2.2rem 1.5rem;position:relative;overflow:hidden}
+.verse-bar::before{content:'\201C';font-family:var(--fd);font-size:10rem;position:absolute;top:-1.5rem;left:50%;transform:translateX(-50%);opacity:.06;color:var(--gold)}
+.verse-bar blockquote{font-family:var(--fd);font-size:clamp(1rem,2.2vw,1.3rem);font-weight:400;font-style:italic;line-height:1.65;max-width:600px;margin:0 auto .6rem;position:relative}
+.verse-bar cite{font-family:var(--fu);font-size:.72rem;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-soft)}
+
+.sec{max-width:860px;margin:0 auto;padding:2.5rem 1.5rem}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.2rem}
+.sec-lbl{font-family:var(--fu);font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.2rem}
+.sec-t{font-family:var(--fd);font-size:1.6rem;font-weight:700;color:var(--wine)}
+.sec-more{font-family:var(--fu);font-size:.75rem;font-weight:700;color:var(--purple);background:none;border:none;cursor:pointer}
+
+/* Story cards */
+.stories-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.story-c{background:var(--cream);border-radius:var(--r);padding:1.4rem;cursor:pointer;transition:all .3s;border:1px solid transparent;position:relative}
+.story-c:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(44,36,32,.07);border-color:rgba(107,45,62,.06)}
+.story-c .s-top{display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem}
+.story-c .s-ico{width:32px;height:32px;flex-shrink:0}
+.story-c .s-ico svg{width:100%;height:100%}
+.story-c .s-check{margin-left:auto}
+.story-c .s-check svg{width:16px;height:16px}
+.story-c h3{font-family:var(--fd);font-size:1.15rem;font-weight:600;color:var(--wine)}
+.story-c .s-ref{font-family:var(--fu);font-size:.68rem;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem}
+.story-c p{font-size:.82rem;color:var(--ink2);line-height:1.55}
+.story-c .s-cat{display:inline-block;font-family:var(--fu);font-size:.6rem;font-weight:700;padding:.15rem .45rem;border-radius:100px;margin-top:.5rem;letter-spacing:.04em;text-transform:uppercase}
+.cat-ot{background:rgba(184,148,62,.12);color:var(--gold)}
+.cat-nt{background:var(--purple-glow);color:var(--purple)}
+.cat-law{background:rgba(61,158,92,.1);color:var(--green)}
+
+/* Tabs for stories filter */
+.filter-tabs{display:flex;gap:.3rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.f-tab{font-family:var(--fu);font-size:.72rem;font-weight:700;padding:.35rem .8rem;border-radius:100px;border:none;cursor:pointer;transition:all .25s;background:var(--warm);color:var(--ink3)}
+.f-tab.active{background:var(--wine);color:var(--cream)}
+
+/* Books */
+.testament-tabs{display:flex;gap:.3rem;margin-bottom:1rem}
+.t-tab{font-family:var(--fu);font-size:.78rem;font-weight:700;padding:.45rem 1rem;border-radius:100px;border:none;cursor:pointer;transition:all .25s;background:var(--warm);color:var(--ink2)}
+.t-tab.active{background:var(--wine);color:var(--cream)}
+.search-w{position:relative;margin-bottom:1rem}
+.search-w .si{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink4)}
+.search-i{width:100%;font-family:var(--fu);font-size:.85rem;padding:.7rem .9rem .7rem 2.5rem;background:var(--cream);border:1px solid rgba(44,36,32,.06);border-radius:100px;color:var(--ink);outline:none;transition:all .3s}
+.search-i:focus{border-color:var(--wine);box-shadow:0 0 0 3px var(--wine-glow)}
+.books-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem}
+.bk-btn{font-family:var(--fu);font-size:.82rem;font-weight:600;padding:.65rem .8rem;background:var(--cream);border:1px solid rgba(44,36,32,.04);border-radius:var(--r);cursor:pointer;text-align:left;transition:all .25s;color:var(--ink);position:relative;overflow:hidden}
+.bk-btn:hover{background:var(--wine);color:var(--cream);transform:translateY(-1px)}
+.bk-btn .bk-ch{display:block;font-size:.65rem;color:var(--ink3);margin-top:.1rem}
+.bk-btn:hover .bk-ch{color:rgba(255,255,255,.6)}
+.bk-btn .bk-dot{position:absolute;top:.6rem;right:.6rem;width:6px;height:6px;border-radius:50%;background:var(--green)}
+
+/* Reader */
+.reader{max-width:680px;margin:0 auto;padding:5rem 1.5rem 3rem}
+.r-crumb{font-family:var(--fu);font-size:.75rem;color:var(--ink3);margin-bottom:1.5rem;display:flex;align-items:center;gap:.4rem}
+.r-crumb a{color:var(--wine);text-decoration:none;cursor:pointer}.r-crumb a:hover{text-decoration:underline}
+.r-title{font-family:var(--fd);font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:700;color:var(--wine);margin-bottom:.3rem}
+.r-sub{font-family:var(--fu);font-size:.72rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:1.5rem}
+.ch-pills{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:1.5rem;padding-bottom:1.2rem;border-bottom:1px solid rgba(44,36,32,.06)}
+.ch-p{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-family:var(--fu);font-size:.75rem;font-weight:600;background:var(--cream);border:1px solid transparent;border-radius:8px;cursor:pointer;transition:all .2s;color:var(--ink3)}
+.ch-p:hover{background:var(--wine-glow);color:var(--wine)}
+.ch-p.active{background:var(--wine);color:var(--cream)}
+.ch-p.read{background:var(--green-glow);color:var(--green);border-color:rgba(61,158,92,.1)}
+.ch-p.read.active{background:var(--wine);color:var(--cream)}
+.verse{margin-bottom:.4rem;line-height:1.9;font-size:1.02rem;color:var(--ink)}
+.vn{font-family:var(--fu);font-size:.65rem;font-weight:800;color:var(--wine);vertical-align:super;margin-right:.25rem;opacity:.5}
+.r-loader{display:flex;justify-content:center;padding:3rem}
+.dot-l{display:flex;gap:.3rem}.dot-l span{width:8px;height:8px;background:var(--wine);border-radius:50%;animation:bounce .6s infinite alternate;opacity:.4}
+.dot-l span:nth-child(2){animation-delay:.15s}.dot-l span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{to{opacity:1;transform:translateY(-6px)}}
+.ch-nav{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;padding-top:1.2rem;border-top:1px solid rgba(44,36,32,.06)}
+.ch-btn{font-family:var(--fu);font-size:.78rem;font-weight:600;padding:.6rem 1.2rem;background:var(--cream);border:1px solid rgba(44,36,32,.06);border-radius:100px;cursor:pointer;transition:all .25s;color:var(--ink2)}
+.ch-btn:hover{background:var(--wine);color:var(--cream)}
+.ch-btn:disabled{opacity:.25;cursor:not-allowed}.ch-btn:disabled:hover{background:var(--cream);color:var(--ink2)}
+.mark-btn{background:var(--green);color:#fff;border:none}.mark-btn:hover{background:#35884F}
+.mark-btn.done{background:var(--green-glow);color:var(--green);pointer-events:none}
+.complete-pop{text-align:center;padding:1.5rem;margin-top:1.5rem;background:var(--green-glow);border-radius:var(--r);border:1px solid rgba(61,158,92,.12);display:none}
+.complete-pop.show{display:block;animation:popIn .35s ease}
+@keyframes popIn{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.complete-pop .cp-t{font-family:var(--fu);font-size:.9rem;font-weight:800;color:var(--green)}
+.complete-pop .cp-xp{font-family:var(--fu);font-size:.75rem;font-weight:700;color:var(--gold);margin-top:.3rem}
+
+/* Quiz */
+.quiz-area{max-width:560px;margin:0 auto}
+.q-card{background:var(--cream);border-radius:var(--r2);padding:2rem;border:1px solid rgba(44,36,32,.04)}
+.q-progress{display:flex;gap:.25rem;margin-bottom:1.5rem}
+.q-dot{flex:1;height:3px;border-radius:100px;background:var(--warm);transition:background .3s}
+.q-dot.done{background:var(--green)}.q-dot.cur{background:var(--gold)}
+.q-num{font-family:var(--fu);font-size:.68rem;font-weight:700;color:var(--purple);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem}
+.q-text{font-family:var(--fd);font-size:1.2rem;font-weight:600;color:var(--wine);line-height:1.5;margin-bottom:1.5rem}
+.q-opts{display:flex;flex-direction:column;gap:.5rem}
+.q-opt{display:flex;align-items:center;gap:.7rem;padding:.8rem 1rem;background:var(--parchment);border:2px solid rgba(44,36,32,.06);border-radius:var(--r);cursor:pointer;transition:all .2s;font-family:var(--fu);font-size:.88rem;font-weight:600;color:var(--ink)}
+.q-opt:hover{border-color:var(--wine-glow);background:var(--wine-glow)}
+.q-opt .q-let{width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:var(--warm);border-radius:7px;font-size:.7rem;font-weight:800;color:var(--ink2);flex-shrink:0}
+.q-opt.correct{border-color:var(--green);background:var(--green-glow)}.q-opt.correct .q-let{background:var(--green);color:#fff}
+.q-opt.wrong{border-color:#D35;background:rgba(221,51,85,.06)}.q-opt.wrong .q-let{background:#D35;color:#fff}
+.q-opt.off{pointer-events:none}
+.q-fb{font-family:var(--fu);font-size:.82rem;font-weight:600;margin-top:1rem;padding:.7rem;border-radius:var(--r);display:none}
+.q-fb.show{display:block;animation:popIn .25s ease}
+.q-fb.yes{background:var(--green-glow);color:var(--green)}.q-fb.no{background:rgba(221,51,85,.06);color:#D35}
+.q-next{font-family:var(--fu);font-size:.82rem;font-weight:700;padding:.65rem 1.5rem;background:var(--wine);color:var(--cream);border:none;border-radius:100px;cursor:pointer;margin-top:1rem;display:none;transition:all .25s}
+.q-next.show{display:inline-block;animation:popIn .25s ease}.q-next:hover{background:var(--wine-lt)}
+.q-result{text-align:center;padding:1.5rem 0}
+.q-result .qr-i{margin-bottom:.5rem}.q-result .qr-i svg{width:56px;height:56px}
+.q-result .qr-t{font-family:var(--fd);font-size:1.5rem;font-weight:700;color:var(--wine)}
+.q-result .qr-s{font-size:.85rem;color:var(--ink2);margin:.3rem 0 1rem}
+.q-result .qr-xp{display:inline-flex;align-items:center;gap:.3rem;background:var(--gold-glow);padding:.4rem 1rem;border-radius:100px;font-family:var(--fu);font-size:.85rem;font-weight:800;color:var(--gold);margin-bottom:1.2rem}
+.q-result .qr-btns{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-10px);font-family:var(--fu);font-size:.78rem;font-weight:700;padding:.5rem 1rem;border-radius:100px;background:var(--ink);color:var(--cream);opacity:0;transition:all .3s;z-index:200;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+footer{text-align:center;padding:2rem 1.5rem;border-top:1px solid rgba(44,36,32,.06);margin-top:2rem}
+footer p{font-family:var(--fu);font-size:.72rem;color:var(--ink3);line-height:1.6}
+
+@media(max-width:700px){
+  .nav{padding:.8rem 1.2rem}
+  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(250,246,240,.98);backdrop-filter:blur(20px);flex-direction:column;padding:1rem 1.5rem;gap:.3rem;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+  .nav-links.open{display:flex}
+  .hamburger{display:flex}
+  .hero{padding:5rem 1.2rem 2rem}
+  .stories-g{grid-template-columns:1fr}
+  .books-g{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+  .reader{padding:4.5rem 1.2rem 2rem}
+  .stats{gap:.4rem}.stat{min-width:80px;padding:.5rem .8rem}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-left">
+    <div class="brand" onclick="go('home')">The <span>Word</span></div>
+    <div class="nav-links" id="navLinks">
+      <a onclick="go('home')" class="active" data-v="home">Home</a>
+      <a onclick="go('books')" data-v="books">Books</a>
+      <a onclick="go('stories')" data-v="stories">Stories</a>
+      <a onclick="go('quiz')" data-v="quiz">Quiz</a>
+    </div>
+  </div>
+  <div class="nav-badges">
+    <div class="badge badge-streak"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 2c0 4-4 6-4 10a4 4 0 108 0c0-4-4-6-4-10z"/></svg> <span id="streakN">0</span></div>
+    <div class="badge badge-xp"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> <span id="xpN">0</span></div>
+  </div>
+  <button class="hamburger" id="ham" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- HOME -->
+<div class="view active" id="v-home">
+  <section class="hero">
+    <div class="hero-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#6B2D3E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6v36M6 24h36"/><path d="M24 6c-2 6-8 10-8 18a8 8 0 0016 0c0-8-6-12-8-18z" fill="none"/><circle cx="24" cy="10" r="2" fill="#B8943E" stroke="#B8943E" stroke-width="1"/></svg></div>
+    <h1>Explore the<br><em>Holy Bible</em></h1>
+    <p class="hero-sub">Read, learn, and discover the timeless wisdom of Scripture.<br>Every word from the King James Version.</p>
+    <div class="hero-btns">
+      <button class="btn btn-w" onclick="go('books')">Browse Books</button>
+      <button class="btn btn-o" onclick="go('stories')">Stories</button>
+      <button class="btn btn-o" onclick="go('quiz')">Quiz</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-n" id="s-ch">0</div><div class="stat-l">Chapters Read</div></div>
+      <div class="stat"><div class="stat-n" style="color:#C48820" id="s-str">0</div><div class="stat-l">Day Streak</div></div>
+      <div class="stat"><div class="stat-n" style="color:var(--purple)" id="s-xp">0</div><div class="stat-l">Total XP</div></div>
+    </div>
+  </section>
+
+  <section class="verse-bar">
+    <blockquote id="dVerse"></blockquote>
+    <cite id="dRef"></cite>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <div><p class="sec-lbl">Begin Your Journey</p><h2 class="sec-t">Bible Stories</h2></div>
+      <button class="sec-more" onclick="go('stories')">See all →</button>
+    </div>
+    <div class="stories-g" id="homeStories"></div>
+  </section>
+</div>
+
+<!-- BOOKS -->
+<div class="view" id="v-books">
+  <div class="pad">
+    <p class="sec-lbl">The Holy Bible</p>
+    <h2 class="sec-t" style="margin-bottom:1.2rem">Books of the Bible</h2>
+    <div class="search-w">
+      <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" class="search-i" id="bSearch" placeholder="Search books..." oninput="filterBk()">
+    </div>
+    <div class="testament-tabs">
+      <button class="t-tab active" data-t="old" onclick="togT('old')">Old Testament</button>
+      <button class="t-tab" data-t="new" onclick="togT('new')">New Testament</button>
+    </div>
+    <div class="books-g" id="bkGrid"></div>
+  </div>
+</div>
+
+<!-- STORIES -->
+<div class="view" id="v-stories">
+  <div class="pad">
+    <p class="sec-lbl">Learn & Discover</p>
+    <h2 class="sec-t" style="margin-bottom:.8rem">Bible Stories</h2>
+    <div class="filter-tabs" id="filterTabs"></div>
+    <div class="stories-g" id="allStories"></div>
+  </div>
+</div>
+
+<!-- READER -->
+<div class="view" id="v-reader">
+  <div class="reader">
+    <div class="r-crumb" id="crumb"></div>
+    <h1 class="r-title" id="rTitle"></h1>
+    <p class="r-sub">King James Version</p>
+    <div class="ch-pills" id="chPills"></div>
+    <div id="scrBody"><div class="r-loader"><div class="dot-l"><span></span><span></span><span></span></div></div></div>
+    <div class="complete-pop" id="compPop">
+      <div class="cp-t">Chapter Complete!</div>
+      <div class="cp-xp">+10 XP</div>
+    </div>
+    <div class="ch-nav">
+      <button class="ch-btn" id="prevB" onclick="chDelta(-1)">&larr; Previous</button>
+      <button class="ch-btn mark-btn" id="markB" onclick="markRead()">Mark Read</button>
+      <button class="ch-btn" id="nextB" onclick="chDelta(1)">Next &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="view" id="v-quiz">
+  <div class="pad">
+    <p class="sec-lbl">Test Your Knowledge</p>
+    <h2 class="sec-t" style="margin-bottom:1.2rem">Daily Quiz</h2>
+    <div class="quiz-area" id="quizBox"></div>
+  </div>
+</div>
+
+<footer><p>King James Version — Public Domain<br>All scripture sourced exclusively from the KJV translation.</p></footer>
+
+<script>
+// ===== SVG ICONS =====
+const ICO = {
+  creation:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="10"/><path d="M10 14c2-2 5-3 8-1M12 20c3 1 6 0 8-2"/><path d="M16 6v2M16 24v2M6 16h2M24 16h2" stroke="#B8943E"/><circle cx="24" cy="8" r="3" stroke="#B8943E" fill="rgba(184,148,62,.15)"/></svg>`,
+  fall:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 28V12"/><path d="M10 8c0-3 3-5 6-5s6 2 6 5c0 4-6 6-6 6s-6-2-6-6z" fill="rgba(184,148,62,.1)"/><circle cx="16" cy="6" r="1.5" fill="#B8943E" stroke="#B8943E"/><path d="M10 20c-2 2-3 5-3 8M22 20c2 2 3 5 3 8"/></svg>`,
+  ark:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22c2-1 4 1 6 0s4-1 6 0 4 1 6 0 4-1 6 0"/><path d="M6 18h20v4c0 1-2 2-10 2s-10-1-10-2z" fill="rgba(184,148,62,.08)"/><path d="M10 18v-4h12v4"/><path d="M14 14v-3h4v3" stroke="#B8943E"/><path d="M4 26c2-1 4 1 6 0s4-1 6 0 4 1 6 0 4-1 6 0" opacity=".4"/></svg>`,
+  tower:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 28h8M13 28V18h6v10M14 18v-6h4v6M15 12V8h2v4" fill="rgba(184,148,62,.06)"/><path d="M12 28h8M13 28V18h6v10M14 18v-6h4v6M15 12V8h2v4"/><path d="M10 22h12M11 25h10" opacity=".3"/><path d="M6 6c3 2 5 0 7-1M19 5c3 1 5 3 8 1" stroke="#B8943E" opacity=".5"/></svg>`,
+  abraham:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 28L16 8l8 20" stroke="#B8943E" opacity=".3"/><path d="M16 4l1 3-1 1-1-1z" fill="#B8943E" stroke="#B8943E"/><circle cx="16" cy="4" r="1" fill="#B8943E"/><path d="M6 28h20"/><path d="M10 22l6-8 6 8" opacity=".4"/><circle cx="8" cy="8" r="1" fill="#B8943E" opacity=".4"/><circle cx="24" cy="10" r="1" fill="#B8943E" opacity=".3"/><circle cx="20" cy="5" r=".8" fill="#B8943E" opacity=".5"/></svg>`,
+  burning:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 28c-2-3-1-6 1-8s3-5 1-8" stroke="#B8943E"/><path d="M16 28c-1-3 0-6 2-8s2-5 0-8" stroke="#B8943E"/><path d="M22 28c0-3 1-6-1-8s-1-5 1-8" stroke="#B8943E"/><ellipse cx="16" cy="28" rx="8" ry="2" opacity=".3"/><circle cx="16" cy="18" r="3" fill="rgba(184,148,62,.15)" stroke="#B8943E" opacity=".5"/></svg>`,
+  redsea:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16c2-6 4-8 8-8" stroke="#B8943E"/><path d="M28 16c-2-6-4-8-8-8" stroke="#B8943E"/><path d="M12 8v16M20 8v16" opacity=".3"/><path d="M4 20c2-4 4-6 8-6M28 20c-2-4-4-6-8-6" stroke="#B8943E" opacity=".5"/><path d="M14 14h4M14 18h4M14 22h4" opacity=".2"/></svg>`,
+  tablets:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a4 4 0 014-4h4v20H5z" fill="rgba(184,148,62,.06)"/><path d="M19 10a4 4 0 014-4h0a4 4 0 014 4v16H19z" fill="rgba(184,148,62,.06)"/><path d="M5 10a4 4 0 014-4h4v20H5zM19 6h4a4 4 0 014 4v16H19z"/><path d="M8 12h2M8 16h2M8 20h2M22 12h2M22 16h2M22 20h2" stroke="#B8943E"/></svg>`,
+  sling:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="20" r="3" fill="rgba(184,148,62,.1)"/><path d="M15 20c4-2 8-6 12-8"/><path d="M9 20c-4-1-5-4-5-6" opacity=".5"/><rect x="20" y="6" width="8" height="14" rx="2" opacity=".2" fill="rgba(107,45,62,.08)"/><path d="M22 8v10M26 8v10" opacity=".2"/></svg>`,
+  lion:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="8" fill="rgba(184,148,62,.08)"/><circle cx="16" cy="16" r="5"/><circle cx="14" cy="15" r="1" fill="#6B2D3E"/><circle cx="18" cy="15" r="1" fill="#6B2D3E"/><path d="M14 18c1 1 3 1 4 0"/><path d="M8 12c-1-3 0-5 2-6M24 12c1-3 0-5-2-6M8 20c-2 1-3 3-2 5M24 20c2 1 3 3 2 5" stroke="#B8943E"/></svg>`,
+  whale:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18c0-5 4-10 10-10s10 5 10 10c0 4-4 8-10 8s-10-4-10-8z" fill="rgba(184,148,62,.06)"/><circle cx="12" cy="15" r="1" fill="#6B2D3E"/><path d="M18 18c-1 1-3 1-4 0"/><path d="M26 14c2-2 3-4 2-6" stroke="#B8943E"/><path d="M4 24c3-1 5 0 7 0s4-1 6 0 4 1 6 0 5-1 7 0" opacity=".3"/></svg>`,
+  manger:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l1 2h-2z" fill="#B8943E" stroke="#B8943E"/><path d="M16 6v4" stroke="#B8943E" opacity=".5"/><path d="M10 18h12l2 8H8z" fill="rgba(184,148,62,.06)"/><path d="M10 18h12l2 8H8z"/><path d="M12 18v-4h8v4" opacity=".4"/><path d="M14 14c0-1 1-2 2-2s2 1 2 2" stroke="#B8943E"/></svg>`,
+  mountain:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 26L16 6l12 20z" fill="rgba(184,148,62,.06)"/><path d="M4 26L16 6l12 20"/><path d="M12 26l4-8 4 8" opacity=".3"/><circle cx="16" cy="10" r="1.5" fill="#B8943E" stroke="#B8943E" opacity=".6"/></svg>`,
+  fish:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16c4-6 10-6 16-2-6 4-12 4-16-2z" fill="rgba(184,148,62,.06)"/><path d="M6 16c4-6 10-6 16-2"/><path d="M6 16c4 4 10 6 16 2"/><path d="M22 14l4-2v8l-4-2"/><circle cx="10" cy="15" r="1" fill="#6B2D3E"/><path d="M10 24c2-1 4 0 6-1s4 0 6-1" opacity=".3"/></svg>`,
+  waves:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14c3-3 5 0 8-1s5-3 8 0 5 2 8-1"/><path d="M4 20c3-3 5 0 8-1s5-3 8 0 5 2 8-1" opacity=".5"/><circle cx="16" cy="10" r="1" fill="#6B2D3E"/><path d="M16 4v6" stroke="#B8943E"/><path d="M14 6h4" stroke="#B8943E"/></svg>`,
+  hand:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22c0-3 2-5 4-6l2-1v-4c0-1 1-2 2-2s2 1 2 2v8"/><path d="M20 19c1 0 3 1 3 3v2c0 3-2 5-6 5h-2c-3 0-5-2-6-5" fill="rgba(184,148,62,.06)"/><path d="M8 12c1-2 3-3 5-3" stroke="#B8943E" opacity=".4"/></svg>`,
+  path:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 28c2-8 6-10 8-14s2-8 0-10" stroke="#B8943E" opacity=".5"/><circle cx="16" cy="4" r="2" fill="rgba(184,148,62,.15)" stroke="#B8943E"/><path d="M6 26h20" opacity=".3"/><path d="M12 28l-2-4M20 28l2-4" opacity=".2"/><path d="M10 20h4M18 12h3" stroke="#B8943E" opacity=".3"/></svg>`,
+  cross:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4v24M8 10h16"/><path d="M12 28h8" opacity=".3"/></svg>`,
+  tomb:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 28h20"/><path d="M8 28V14a8 8 0 0116 0v14" fill="rgba(184,148,62,.06)"/><path d="M8 28V14a8 8 0 0116 0v14"/><circle cx="20" cy="20" r="2" stroke="#B8943E"/><path d="M12 16h8v8h-8z" opacity=".15" fill="#6B2D3E"/><path d="M12 28v-4h8v4" opacity=".2"/></svg>`,
+  dove:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18c-4 0-6 4-4 6l8-4c2-1 6-2 8-6l2-4c-4 0-6 2-8 2s-4-2-6 0c-1 1 0 4 0 6z" fill="rgba(184,148,62,.06)"/><circle cx="20" cy="12" r="1" fill="#6B2D3E"/><path d="M6 26l4-6" stroke="#B8943E" opacity=".5"/></svg>`,
+  lightning:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4L10 16h6l-4 12 12-14h-7z" fill="rgba(184,148,62,.1)"/></svg>`,
+  scroll:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h16v20H8z" fill="rgba(184,148,62,.06)"/><path d="M8 6c-2 0-3 1-3 3v2c0 1 1 2 3 2M8 26c-2 0-3-1-3-3M24 6c2 0 3 1 3 3v2c0 1-1 2-3 2M24 26c2 0 3-1 3-3"/><path d="M12 12h8M12 16h6M12 20h7" stroke="#B8943E" opacity=".5"/></svg>`,
+  crown:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22l3-10 5 5 4-8 4 8 5-5 3 10z" fill="rgba(184,148,62,.1)"/><path d="M6 22h20"/><circle cx="16" cy="9" r="1.5" fill="#B8943E"/></svg>`,
+  lamp:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h8l2 6H10z" fill="rgba(184,148,62,.06)"/><path d="M12 20c0-4-3-6-3-10a7 7 0 0114 0c0 4-3 6-3 10"/><path d="M16 4v2" stroke="#B8943E"/><path d="M22 8l1.5-1.5M10 8L8.5 6.5" stroke="#B8943E" opacity=".5"/></svg>`,
+  vine:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4v24"/><path d="M16 10c4 0 6 2 6 4s-2 3-4 2" stroke="#B8943E"/><path d="M16 16c-4 0-6 2-6 4s2 3 4 2" stroke="#B8943E"/><circle cx="22" cy="12" r="1.5" fill="rgba(184,148,62,.2)" stroke="#B8943E"/><circle cx="10" cy="18" r="1.5" fill="rgba(184,148,62,.2)" stroke="#B8943E"/><circle cx="20" cy="22" r="1.5" fill="rgba(184,148,62,.2)" stroke="#B8943E"/></svg>`,
+  sheep:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="16" cy="18" rx="8" ry="6" fill="rgba(184,148,62,.06)"/><circle cx="16" cy="12" r="4"/><circle cx="14" cy="11" r=".8" fill="#6B2D3E"/><circle cx="18" cy="11" r=".8" fill="#6B2D3E"/><path d="M12 24v3M20 24v3" stroke="#B8943E"/></svg>`,
+  well:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="16" cy="20" rx="8" ry="4" fill="rgba(184,148,62,.06)"/><ellipse cx="16" cy="20" rx="8" ry="4"/><path d="M8 20v4c0 2 4 4 8 4s8-2 8-4v-4"/><path d="M12 20V8M20 20V8M12 8h8" stroke="#B8943E"/><path d="M16 8v-4" stroke="#B8943E"/></svg>`,
+  coat:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h8l2 20H10z" fill="rgba(184,148,62,.06)"/><path d="M12 6h8l2 20H10z"/><path d="M14 6v20M18 6v20" stroke="#B8943E" opacity=".3"/><path d="M12 10h8M12 16h8" opacity=".2"/></svg>`,
+  baby:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20h12c0 4-3 8-6 8s-6-4-6-8z" fill="rgba(184,148,62,.06)"/><circle cx="16" cy="14" r="5"/><circle cx="14" cy="13" r=".8" fill="#6B2D3E"/><circle cx="18" cy="13" r=".8" fill="#6B2D3E"/><path d="M14 16c1 1 3 1 4 0"/><path d="M8 22h16" opacity=".2"/></svg>`,
+  harp:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6c0 8-2 14-2 20h4c0-6 2-12 6-16"/><path d="M18 10c2 4 4 10 4 16h-4" stroke="#B8943E"/><path d="M12 12v12M15 10v14M18 12v12" opacity=".3"/></svg>`,
+  bread:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="16" cy="18" rx="10" ry="6" fill="rgba(184,148,62,.08)"/><ellipse cx="16" cy="18" rx="10" ry="6"/><path d="M6 18v3c0 3 4 5 10 5s10-2 10-5v-3"/><path d="M10 16c1-2 3-3 6-3s5 1 6 3" stroke="#B8943E" opacity=".4"/></svg>`,
+  cup:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h12v10c0 4-3 6-6 6s-6-2-6-6z" fill="rgba(184,148,62,.08)"/><path d="M10 8h12v10c0 4-3 6-6 6s-6-2-6-6z"/><path d="M13 26h6M16 24v2"/><path d="M22 12c2 0 4 1 4 3s-2 3-4 3" stroke="#B8943E"/></svg>`,
+  gate:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 28V12a10 10 0 0120 0v16" fill="rgba(184,148,62,.06)"/><path d="M6 28V12a10 10 0 0120 0v16"/><path d="M13 28v-8h6v8"/><path d="M6 28h20"/><circle cx="16" cy="8" r="2" fill="rgba(184,148,62,.2)"/></svg>`,
+  eye:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16s5-8 12-8 12 8 12 8-5 8-12 8-12-8-12-8z"/><circle cx="16" cy="16" r="4" fill="rgba(184,148,62,.1)"/><circle cx="16" cy="16" r="2" fill="#B8943E"/></svg>`,
+  ladder:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 28L18 4M20 28L26 4" stroke="#B8943E" opacity=".6"/><path d="M13 24h8M14 20h8M16 16h8M17 12h8M18 8h8" opacity=".4"/><circle cx="8" cy="26" r="2" fill="rgba(184,148,62,.15)" stroke="#6B2D3E"/></svg>`,
+  wall:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="12" width="24" height="16" rx="1" fill="rgba(184,148,62,.06)"/><path d="M4 12h24M4 18h24M4 24h24"/><path d="M10 12v6M18 12v6M14 18v6M22 18v6M8 24v4M16 24v4M24 24v4"/></svg>`,
+  chariot:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h14l2-6H10z" fill="rgba(184,148,62,.06)"/><circle cx="10" cy="24" r="3"/><circle cx="22" cy="24" r="3"/><path d="M24 14l4-4" stroke="#B8943E"/><path d="M10 20v-6" opacity=".3"/></svg>`,
+  staff:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 28V10"/><path d="M14 10c0-3 3-5 5-5s3 2 3 4-2 3-4 3" stroke="#B8943E"/><path d="M8 22c2-1 4 0 6-1s4 0 6-1" opacity=".3"/></svg>`,
+  trophy:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h12v8c0 4-3 6-6 6s-6-2-6-6z" fill="rgba(184,148,62,.1)"/><path d="M10 6h12v8c0 4-3 6-6 6s-6-2-6-6z"/><path d="M10 10c-2 0-4 1-4 3s2 3 4 3M22 10c2 0 4 1 4 3s-2 3-4 3"/><path d="M14 20v3h4v-3M12 23h8M16 23v3"/></svg>`
+};
+
+const checkSvg=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D9E5C" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>`;
+
+// ===== DATA =====
+const BK={old:[
+{n:"Genesis",c:50},{n:"Exodus",c:40},{n:"Leviticus",c:27},{n:"Numbers",c:36},{n:"Deuteronomy",c:34},
+{n:"Joshua",c:24},{n:"Judges",c:21},{n:"Ruth",c:4},{n:"1 Samuel",c:31},{n:"2 Samuel",c:24},
+{n:"1 Kings",c:22},{n:"2 Kings",c:25},{n:"1 Chronicles",c:29},{n:"2 Chronicles",c:36},{n:"Ezra",c:10},
+{n:"Nehemiah",c:13},{n:"Esther",c:10},{n:"Job",c:42},{n:"Psalms",c:150},{n:"Proverbs",c:31},
+{n:"Ecclesiastes",c:12},{n:"Song of Solomon",c:8},{n:"Isaiah",c:66},{n:"Jeremiah",c:52},
+{n:"Lamentations",c:5},{n:"Ezekiel",c:48},{n:"Daniel",c:12},{n:"Hosea",c:14},{n:"Joel",c:3},
+{n:"Amos",c:9},{n:"Obadiah",c:1},{n:"Jonah",c:4},{n:"Micah",c:7},{n:"Nahum",c:3},{n:"Habakkuk",c:3},
+{n:"Zephaniah",c:3},{n:"Haggai",c:2},{n:"Zechariah",c:14},{n:"Malachi",c:4}
+],new:[
+{n:"Matthew",c:28},{n:"Mark",c:16},{n:"Luke",c:24},{n:"John",c:21},{n:"Acts",c:28},
+{n:"Romans",c:16},{n:"1 Corinthians",c:16},{n:"2 Corinthians",c:13},{n:"Galatians",c:6},
+{n:"Ephesians",c:6},{n:"Philippians",c:4},{n:"Colossians",c:4},{n:"1 Thessalonians",c:5},
+{n:"2 Thessalonians",c:3},{n:"1 Timothy",c:6},{n:"2 Timothy",c:4},{n:"Titus",c:3},{n:"Philemon",c:1},
+{n:"Hebrews",c:13},{n:"James",c:5},{n:"1 Peter",c:5},{n:"2 Peter",c:3},{n:"1 John",c:5},
+{n:"2 John",c:1},{n:"3 John",c:1},{n:"Jude",c:1},{n:"Revelation",c:22}
+]};
+
+const ST=[
+// ---- OLD TESTAMENT: BEGINNINGS ----
+{ico:"creation",t:"The Creation",r:"Genesis 1–2",b:"Genesis",ch:1,d:"In the beginning God created the heaven and the earth, forming light, the seas, the land, every living creature, and man in His own image.",cat:"Beginnings"},
+{ico:"fall",t:"The Fall of Man",r:"Genesis 3",b:"Genesis",ch:3,d:"The serpent beguiles Eve; Adam and Eve eat the forbidden fruit, bringing sin and death into the world. God promises a redeemer.",cat:"Beginnings"},
+{ico:"lightning",t:"Cain and Abel",r:"Genesis 4",b:"Genesis",ch:4,d:"Adam's sons bring offerings to God. Abel's is accepted, Cain's is not. In jealousy, Cain rises up and slays his brother.",cat:"Beginnings"},
+{ico:"ark",t:"Noah's Ark & the Flood",r:"Genesis 6–9",b:"Genesis",ch:6,d:"Wickedness fills the earth. God commands righteous Noah to build an ark. The flood destroys all flesh, but Noah's family and the animals are preserved.",cat:"Beginnings"},
+{ico:"tower",t:"The Tower of Babel",r:"Genesis 11",b:"Genesis",ch:11,d:"After the flood, men build a great tower to make a name for themselves. God confounds their language and scatters them abroad.",cat:"Beginnings"},
+
+// ---- OLD TESTAMENT: THE PATRIARCHS ----
+{ico:"abraham",t:"The Call of Abraham",r:"Genesis 12–15",b:"Genesis",ch:12,d:"God calls Abram out of Ur, promising to make of him a great nation. He believes God, and it is counted to him for righteousness.",cat:"Patriarchs"},
+{ico:"eye",t:"Sodom and Gomorrah",r:"Genesis 18–19",b:"Genesis",ch:18,d:"Abraham pleads for the righteous in Sodom. God rains fire and brimstone upon the wicked cities, but delivers Lot.",cat:"Patriarchs"},
+{ico:"baby",t:"The Sacrifice of Isaac",r:"Genesis 22",b:"Genesis",ch:22,d:"God tests Abraham, commanding him to offer Isaac. Abraham obeys in faith, and God provides a ram in Isaac's stead.",cat:"Patriarchs"},
+{ico:"ladder",t:"Jacob's Ladder",r:"Genesis 28",b:"Genesis",ch:28,d:"Jacob sleeps and dreams of a ladder reaching to heaven with angels ascending and descending. God renews His covenant.",cat:"Patriarchs"},
+{ico:"coat",t:"Joseph Sold into Egypt",r:"Genesis 37",b:"Genesis",ch:37,d:"Jacob's beloved son Joseph is envied by his brothers, who sell him to merchants. His coat of many colours is dipped in blood.",cat:"Patriarchs"},
+{ico:"crown",t:"Joseph Rules Egypt",r:"Genesis 41",b:"Genesis",ch:41,d:"Joseph interprets Pharaoh's dreams of famine. He is raised from prison to become ruler over all the land of Egypt.",cat:"Patriarchs"},
+
+// ---- OLD TESTAMENT: EXODUS & LAW ----
+{ico:"baby",t:"Moses in the Bulrushes",r:"Exodus 2",b:"Exodus",ch:2,d:"To save her son from Pharaoh's decree, Moses' mother places him in a basket among the reeds. Pharaoh's daughter finds and raises him.",cat:"Exodus"},
+{ico:"burning",t:"The Burning Bush",r:"Exodus 3",b:"Exodus",ch:3,d:"God speaks to Moses from a bush that burns with fire but is not consumed, and calls him to deliver Israel from bondage.",cat:"Exodus"},
+{ico:"staff",t:"The Ten Plagues",r:"Exodus 7–12",b:"Exodus",ch:7,d:"God sends ten plagues upon Egypt — blood, frogs, lice, flies, pestilence, boils, hail, locusts, darkness, and the death of the firstborn.",cat:"Exodus"},
+{ico:"bread",t:"The First Passover",r:"Exodus 12",b:"Exodus",ch:12,d:"Israel marks their doorposts with the blood of a lamb. The LORD passes over them, sparing their firstborn while smiting Egypt's.",cat:"Exodus"},
+{ico:"redsea",t:"Crossing the Red Sea",r:"Exodus 14",b:"Exodus",ch:14,d:"God divides the waters of the Red Sea. Israel walks through on dry ground; Pharaoh's army is drowned when the waters return.",cat:"Exodus"},
+{ico:"bread",t:"Manna from Heaven",r:"Exodus 16",b:"Exodus",ch:16,d:"In the wilderness Israel hungers. God provides bread from heaven every morning — manna — and quail in the evening.",cat:"Exodus"},
+{ico:"tablets",t:"The Ten Commandments",r:"Exodus 20",b:"Exodus",ch:20,d:"At Mount Sinai, God speaks the Ten Commandments to Israel: the moral law written on tablets of stone by the finger of God.",cat:"Exodus"},
+
+// ---- OLD TESTAMENT: CONQUEST & KINGDOM ----
+{ico:"wall",t:"The Walls of Jericho",r:"Joshua 6",b:"Joshua",ch:6,d:"Israel marches around Jericho for seven days. On the seventh day they shout, and the walls fall flat. The city is taken.",cat:"Kingdom"},
+{ico:"sling",t:"David and Goliath",r:"1 Samuel 17",b:"1 Samuel",ch:17,d:"The boy David faces the giant Goliath with a sling and five stones. He slays the Philistine champion in the name of the LORD.",cat:"Kingdom"},
+{ico:"harp",t:"David the King",r:"2 Samuel 5",b:"2 Samuel",ch:5,d:"David is anointed king over all Israel and takes Jerusalem as his city. He is called a man after God's own heart.",cat:"Kingdom"},
+{ico:"scroll",t:"Solomon's Wisdom",r:"1 Kings 3",b:"1 Kings",ch:3,d:"God appears to Solomon in a dream and offers him anything. Solomon asks for wisdom, and God grants him understanding above all men.",cat:"Kingdom"},
+{ico:"chariot",t:"Elijah and the Prophets of Baal",r:"1 Kings 18",b:"1 Kings",ch:18,d:"On Mount Carmel, Elijah challenges 450 prophets of Baal. The fire of the LORD falls and consumes the sacrifice. Israel turns back to God.",cat:"Kingdom"},
+{ico:"chariot",t:"Elijah Taken to Heaven",r:"2 Kings 2",b:"2 Kings",ch:2,d:"A chariot of fire and horses of fire appear. Elijah goes up by a whirlwind into heaven. His mantle falls upon Elisha.",cat:"Kingdom"},
+
+// ---- OLD TESTAMENT: EXILE & WISDOM ----
+{ico:"lion",t:"Daniel in the Lions' Den",r:"Daniel 6",b:"Daniel",ch:6,d:"Daniel prays to God despite the king's decree. He is cast into the den of lions, but God sends His angel and shuts their mouths.",cat:"Exile"},
+{ico:"burning",t:"The Fiery Furnace",r:"Daniel 3",b:"Daniel",ch:3,d:"Shadrach, Meshach, and Abednego refuse to worship the golden image. They are cast into a furnace, but a fourth figure walks with them unharmed.",cat:"Exile"},
+{ico:"whale",t:"Jonah and the Great Fish",r:"Jonah 1–2",b:"Jonah",ch:1,d:"Jonah flees from God's command to preach to Nineveh. A great fish swallows him for three days. He repents and is delivered.",cat:"Exile"},
+{ico:"scroll",t:"Esther Saves Her People",r:"Esther 4–7",b:"Esther",ch:4,d:"Queen Esther risks her life to appear before the king. She exposes Haman's plot and saves the Jewish people from destruction.",cat:"Exile"},
+{ico:"staff",t:"The Patience of Job",r:"Job 1–2",b:"Job",ch:1,d:"Satan afflicts righteous Job with suffering. Job loses everything but refuses to curse God. In the end, the LORD restores him doubly.",cat:"Exile"},
+{ico:"sheep",t:"The Lord is My Shepherd",r:"Psalm 23",b:"Psalms",ch:23,d:"David writes the beloved psalm of trust: 'The LORD is my shepherd; I shall not want. He leadeth me beside the still waters.'",cat:"Exile"},
+{ico:"lamp",t:"A Lamp unto My Feet",r:"Psalm 119",b:"Psalms",ch:119,d:"The longest chapter in the Bible — a meditation on the beauty and power of God's Word. 'Thy word is a lamp unto my feet.'",cat:"Exile"},
+
+// ---- NEW TESTAMENT: THE GOSPEL ----
+{ico:"manger",t:"The Birth of Jesus",r:"Luke 2",b:"Luke",ch:2,d:"Jesus is born in Bethlehem, wrapped in swaddling clothes, and laid in a manger. Angels appear to shepherds announcing great joy.",cat:"Gospel"},
+{ico:"abraham",t:"The Wise Men",r:"Matthew 2",b:"Matthew",ch:2,d:"Wise men from the east follow a star to worship the newborn King. They bring gifts of gold, frankincense, and myrrh.",cat:"Gospel"},
+{ico:"waves",t:"The Baptism of Jesus",r:"Matthew 3",b:"Matthew",ch:3,d:"John baptizes Jesus in the river Jordan. The heavens open, the Spirit descends like a dove, and God's voice declares: 'This is my beloved Son.'",cat:"Gospel"},
+{ico:"burning",t:"Temptation in the Wilderness",r:"Matthew 4",b:"Matthew",ch:4,d:"The devil tempts Jesus forty days in the wilderness. Jesus resists every temptation with Scripture: 'It is written…'",cat:"Gospel"},
+{ico:"mountain",t:"The Sermon on the Mount",r:"Matthew 5–7",b:"Matthew",ch:5,d:"Jesus teaches the Beatitudes, the Lord's Prayer, and the golden rule. 'Blessed are the meek: for they shall inherit the earth.'",cat:"Gospel"},
+{ico:"well",t:"The Woman at the Well",r:"John 4",b:"John",ch:4,d:"Jesus speaks with a Samaritan woman at Jacob's well, offering her living water that springs up into everlasting life.",cat:"Gospel"},
+{ico:"fish",t:"Jesus Feeds the Five Thousand",r:"John 6",b:"John",ch:6,d:"With five loaves and two fishes, Jesus feeds a multitude. Twelve baskets of fragments remain. He is the bread of life.",cat:"Gospel"},
+{ico:"waves",t:"Jesus Walks on Water",r:"Matthew 14",b:"Matthew",ch:14,d:"In the fourth watch of the night, Jesus walks upon the sea. Peter steps out in faith but begins to sink. Jesus catches him.",cat:"Gospel"},
+{ico:"eye",t:"Jesus Heals the Blind Man",r:"John 9",b:"John",ch:9,d:"Jesus anoints a man's eyes with clay and sends him to wash. He receives his sight. 'One thing I know, that, whereas I was blind, now I see.'",cat:"Gospel"},
+{ico:"tomb",t:"The Raising of Lazarus",r:"John 11",b:"John",ch:11,d:"Lazarus has been dead four days. Jesus weeps, then cries out 'Lazarus, come forth.' The dead man walks out, bound in graveclothes.",cat:"Gospel"},
+
+// ---- NEW TESTAMENT: PARABLES ----
+{ico:"hand",t:"The Good Samaritan",r:"Luke 10",b:"Luke",ch:10,d:"A man is robbed and left half dead. A priest and Levite pass by, but a Samaritan shows mercy. 'Go, and do thou likewise.'",cat:"Parables"},
+{ico:"path",t:"The Prodigal Son",r:"Luke 15",b:"Luke",ch:15,d:"A son squanders his inheritance in riotous living, then returns in humility. His father runs to meet him with compassion and celebration.",cat:"Parables"},
+{ico:"sheep",t:"The Lost Sheep",r:"Luke 15:1–7",b:"Luke",ch:15,d:"A shepherd leaves ninety and nine sheep to seek the one that is lost. When he finds it, he lays it upon his shoulders rejoicing.",cat:"Parables"},
+{ico:"lamp",t:"The Ten Virgins",r:"Matthew 25:1–13",b:"Matthew",ch:25,d:"Five wise virgins keep oil in their lamps and enter the marriage feast. Five foolish ones are shut out. 'Watch therefore.'",cat:"Parables"},
+{ico:"vine",t:"The Vine and the Branches",r:"John 15",b:"John",ch:15,d:"Jesus says 'I am the vine, ye are the branches.' Those who abide in Him bear much fruit; apart from Him they can do nothing.",cat:"Parables"},
+
+// ---- NEW TESTAMENT: PASSION & RESURRECTION ----
+{ico:"bread",t:"The Last Supper",r:"Luke 22",b:"Luke",ch:22,d:"Jesus breaks bread with His disciples: 'This is my body which is given for you.' He takes the cup: 'This is my blood of the new testament.'",cat:"Passion"},
+{ico:"cup",t:"Gethsemane",r:"Matthew 26",b:"Matthew",ch:26,d:"Jesus prays in agony in the garden: 'O my Father, if it be possible, let this cup pass from me: nevertheless not as I will, but as thou wilt.'",cat:"Passion"},
+{ico:"cross",t:"The Crucifixion",r:"John 19",b:"John",ch:19,d:"Jesus is scourged, crowned with thorns, and crucified at Calvary. He cries out 'It is finished' and gives up the ghost.",cat:"Passion"},
+{ico:"tomb",t:"The Resurrection",r:"John 20",b:"John",ch:20,d:"On the first day of the week, the tomb is empty. Jesus appears to Mary Magdalene, then to His disciples. 'He is risen.'",cat:"Passion"},
+{ico:"path",t:"The Road to Emmaus",r:"Luke 24",b:"Luke",ch:24,d:"Two disciples walk to Emmaus, and a stranger opens the Scriptures to them. When He breaks bread, their eyes are opened — it is Jesus.",cat:"Passion"},
+{ico:"mountain",t:"The Great Commission",r:"Matthew 28",b:"Matthew",ch:28,d:"The risen Christ commands: 'Go ye therefore, and teach all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Ghost.'",cat:"Passion"},
+
+// ---- NEW TESTAMENT: THE EARLY CHURCH ----
+{ico:"dove",t:"The Day of Pentecost",r:"Acts 2",b:"Acts",ch:2,d:"The Holy Spirit descends with a rushing wind and tongues of fire. The apostles speak in other tongues and three thousand souls are saved.",cat:"Church"},
+{ico:"lightning",t:"The Conversion of Paul",r:"Acts 9",b:"Acts",ch:9,d:"Saul, a persecutor of Christians, is struck by a great light on the road to Damascus. He hears Christ's voice and becomes the apostle Paul.",cat:"Church"},
+{ico:"scroll",t:"Paul's Letter to the Romans",r:"Romans 8",b:"Romans",ch:8,d:"Paul writes of life in the Spirit: 'For I am persuaded, that neither death, nor life… shall be able to separate us from the love of God.'",cat:"Church"},
+{ico:"gate",t:"The New Heaven and New Earth",r:"Revelation 21–22",b:"Revelation",ch:21,d:"John sees the holy city, new Jerusalem, descending from God. 'God shall wipe away all tears from their eyes; and there shall be no more death.'",cat:"Church"}
+];
+
+const categories=["All","Beginnings","Patriarchs","Exodus","Kingdom","Exile","Gospel","Parables","Passion","Church"];
+
+const QZ=[
+{q:"Who built the ark at God's command?",o:["Moses","Noah","Abraham","David"],a:1,v:"Genesis 6:14"},
+{q:"In how many days did God create the heaven and the earth?",o:["5","7","6","10"],a:2,v:"Genesis 2:2"},
+{q:"What did God create on the first day?",o:["Animals","The sea","Light","Trees"],a:2,v:"Genesis 1:3"},
+{q:"Who was swallowed by a great fish?",o:["Jonah","Daniel","Paul","Peter"],a:0,v:"Jonah 1:17"},
+{q:"How many commandments did God give to Moses?",o:["5","7","12","10"],a:3,v:"Exodus 34:28"},
+{q:"Who slew the giant Goliath?",o:["Saul","Jonathan","David","Samuel"],a:2,v:"1 Samuel 17:50"},
+{q:"In what city was Jesus born?",o:["Nazareth","Jerusalem","Bethlehem","Galilee"],a:2,v:"Luke 2:4-7"},
+{q:"How many disciples did Jesus choose?",o:["10","7","12","14"],a:2,v:"Matthew 10:1"},
+{q:"Who denied knowing Jesus three times?",o:["John","Peter","James","Thomas"],a:1,v:"Luke 22:61"},
+{q:"What is the last book of the Bible?",o:["Jude","Acts","Malachi","Revelation"],a:3,v:"Revelation 22:21"},
+{q:"Who was cast into the lions' den?",o:["David","Daniel","Elijah","Jonah"],a:1,v:"Daniel 6:16"},
+{q:"At the wedding in Cana, Jesus turned water into what?",o:["Milk","Oil","Wine","Honey"],a:2,v:"John 2:9"},
+{q:"Who led the Israelites out of Egypt?",o:["Joshua","Aaron","Moses","Abraham"],a:2,v:"Exodus 3:10"},
+{q:"How many loaves were used to feed the five thousand?",o:["3","7","5","2"],a:2,v:"John 6:9"},
+{q:"Who was the first man God created?",o:["Noah","Moses","Abraham","Adam"],a:3,v:"Genesis 2:7"},
+{q:"By what name was the apostle Paul first known?",o:["Simon","Saul","Stephen","Silas"],a:1,v:"Acts 13:9"},
+{q:"Which sea did God part for Israel to cross?",o:["Dead Sea","Galilee","Red Sea","Mediterranean"],a:2,v:"Exodus 14:21"},
+{q:"Who baptized Jesus in the river Jordan?",o:["Peter","James","John the Baptist","Andrew"],a:2,v:"Matthew 3:13"},
+{q:"In what garden did Jesus pray before His arrest?",o:["Eden","Gethsemane","Babylon","Sharon"],a:1,v:"Matthew 26:36"},
+{q:"How many days was Jesus in the tomb?",o:["1","2","3","7"],a:2,v:"Matthew 12:40"},
+{q:"Who sold his birthright for a mess of pottage?",o:["Jacob","Esau","Reuben","Joseph"],a:1,v:"Genesis 25:33"},
+{q:"What was the first plague God sent upon Egypt?",o:["Frogs","Darkness","Water to blood","Locusts"],a:2,v:"Exodus 7:20"},
+{q:"Who interpreted Pharaoh's dream of seven fat and lean cattle?",o:["Moses","Daniel","Joseph","Aaron"],a:2,v:"Genesis 41:25"},
+{q:"What woman said 'Whither thou goest, I will go'?",o:["Esther","Ruth","Mary","Sarah"],a:1,v:"Ruth 1:16"},
+{q:"How many days and nights did it rain during the flood?",o:["7","30","40","100"],a:2,v:"Genesis 7:12"},
+{q:"Who was Moses' brother?",o:["Joshua","Caleb","Aaron","Levi"],a:2,v:"Exodus 4:14"},
+{q:"What did Samson use to slay a thousand men?",o:["A sword","A spear","The jawbone of an ass","A staff"],a:2,v:"Judges 15:16"},
+{q:"Who wrote most of the Psalms?",o:["Solomon","Moses","David","Samuel"],a:2,v:"Psalm 72:20"},
+{q:"What queen came to test Solomon with hard questions?",o:["Jezebel","Esther","Queen of Sheba","Vashti"],a:2,v:"1 Kings 10:1"},
+{q:"Who said 'Am I my brother's keeper?'",o:["Abel","Cain","Seth","Esau"],a:1,v:"Genesis 4:9"},
+{q:"What was the name of the apostle who doubted the resurrection?",o:["Peter","Andrew","Thomas","Philip"],a:2,v:"John 20:25"},
+{q:"Who was raised from the dead after four days?",o:["Jairus' daughter","Lazarus","Eutychus","Tabitha"],a:1,v:"John 11:17"},
+{q:"What tree did Zacchaeus climb to see Jesus?",o:["Fig tree","Olive tree","Sycamore tree","Palm tree"],a:2,v:"Luke 19:4"},
+{q:"How many books are in the Bible?",o:["72","66","73","64"],a:1,v:"—"},
+{q:"Who was the oldest man in the Bible?",o:["Noah","Adam","Enoch","Methuselah"],a:3,v:"Genesis 5:27"},
+{q:"What river did Israel cross to enter the Promised Land?",o:["Nile","Euphrates","Jordan","Tigris"],a:2,v:"Joshua 3:17"},
+{q:"Who killed Abel?",o:["Lamech","Seth","Cain","Enoch"],a:2,v:"Genesis 4:8"},
+{q:"On what mountain did Moses receive the law?",o:["Carmel","Sinai","Ararat","Zion"],a:1,v:"Exodus 19:20"},
+{q:"Who said 'I am the way, the truth, and the life'?",o:["Paul","Peter","Moses","Jesus"],a:3,v:"John 14:6"},
+{q:"Where was Paul when he wrote the letter to the Philippians?",o:["Athens","Rome","Jerusalem","In prison"],a:3,v:"Philippians 1:13"}
+];
+
+const DV=[
+{t:"For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",r:"John 3:16"},
+{t:"Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.",r:"Proverbs 3:5–6"},
+{t:"The LORD is my shepherd; I shall not want. He maketh me to lie down in green pastures: he leadeth me beside the still waters.",r:"Psalm 23:1–2"},
+{t:"I can do all things through Christ which strengtheneth me.",r:"Philippians 4:13"},
+{t:"But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.",r:"Isaiah 40:31"},
+{t:"The LORD is my light and my salvation; whom shall I fear? the LORD is the strength of my life; of whom shall I be afraid?",r:"Psalm 27:1"},
+{t:"And we know that all things work together for good to them that love God, to them who are the called according to his purpose.",r:"Romans 8:28"},
+{t:"Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.",r:"Joshua 1:9"},
+{t:"For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.",r:"Jeremiah 29:11"},
+{t:"The fear of the LORD is the beginning of wisdom: and the knowledge of the holy is understanding.",r:"Proverbs 9:10"},
+{t:"Come unto me, all ye that labour and are heavy laden, and I will give you rest.",r:"Matthew 11:28"},
+{t:"Jesus said unto him, Thou shalt love the Lord thy God with all thy heart, and with all thy soul, and with all thy mind.",r:"Matthew 22:37"},
+{t:"Thy word is a lamp unto my feet, and a light unto my path.",r:"Psalm 119:105"},
+{t:"He hath shewed thee, O man, what is good; and what doth the LORD require of thee, but to do justly, and to love mercy, and to walk humbly with thy God?",r:"Micah 6:8"}
+];
+
+// ===== STATE =====
+let S=JSON.parse(localStorage.getItem('bibleApp4')||'null')||{xp:0,streak:0,lastDay:null,read:{},best:0};
+let curBk=null,curCh=1,curT='old',cache={},curCat='All';
+let quiz={qs:[],ci:0,sc:0,done:false};
+function save(){localStorage.setItem('bibleApp4',JSON.stringify(S))}
+function addXP(n){S.xp+=n;save();updB()}
+function updB(){
+  document.getElementById('xpN').textContent=S.xp;
+  document.getElementById('streakN').textContent=S.streak;
+  document.getElementById('s-ch').textContent=Object.keys(S.read).length;
+  document.getElementById('s-str').textContent=S.streak;
+  document.getElementById('s-xp').textContent=S.xp;
+}
+function checkStreak(){
+  const td=new Date().toDateString();
+  if(S.lastDay!==td){const yd=new Date(Date.now()-864e5).toDateString();S.streak=S.lastDay===yd?S.streak+1:1;S.lastDay=td;save()}
+  updB();
+}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+
+function go(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('v-'+v).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.toggle('active',a.dataset.v===v));
+  document.getElementById('navLinks').classList.remove('open');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(v==='books')renderBkGrid();
+  if(v==='stories')renderAllStories();
+}
+
+function init(){
+  checkStreak();
+  const d=new Date().getDay()+new Date().getDate();
+  const vv=DV[d%DV.length];
+  document.getElementById('dVerse').textContent=vv.t;
+  document.getElementById('dRef').textContent=vv.r;
+  renderHomeStories();
+  renderFilterTabs();
+  renderAllStories();
+  renderBkGrid();
+  startQuiz();
+  document.getElementById('ham').onclick=()=>document.getElementById('navLinks').classList.toggle('open');
+}
+
+function storyCard(s){
+  const key=s.b+'_'+s.ch;const rd=S.read[key];
+  const catCls=["Beginnings","Patriarchs","Exodus"].includes(s.cat)?'cat-ot':["Gospel","Parables","Passion"].includes(s.cat)?'cat-nt':'cat-law';
+  return `<div class="story-c" onclick="openRd('${s.b}',${s.ch})">
+    <div class="s-top"><div class="s-ico">${ICO[s.ico]||''}</div><h3>${s.t}</h3>${rd?'<span class="s-check">'+checkSvg+'</span>':''}</div>
+    <p class="s-ref">${s.r}</p><p>${s.d}</p>
+    <span class="s-cat ${catCls}">${s.cat}</span>
+  </div>`;
+}
+
+function renderHomeStories(){document.getElementById('homeStories').innerHTML=ST.slice(0,6).map(storyCard).join('')}
+function renderFilterTabs(){
+  document.getElementById('filterTabs').innerHTML=categories.map(c=>`<button class="f-tab${c===curCat?' active':''}" onclick="filterCat('${c}')">${c}</button>`).join('');
+}
+function filterCat(c){curCat=c;renderFilterTabs();renderAllStories()}
+function renderAllStories(){
+  const list=curCat==='All'?ST:ST.filter(s=>s.cat===curCat);
+  document.getElementById('allStories').innerHTML=list.map(storyCard).join('');
+}
+
+function togT(t){curT=t;document.querySelectorAll('.t-tab').forEach(b=>b.classList.toggle('active',b.dataset.t===t));renderBkGrid()}
+function renderBkGrid(){
+  document.getElementById('bkGrid').innerHTML=BK[curT].map(b=>{
+    const rd=Object.keys(S.read).filter(k=>k.startsWith(b.n+'_')).length;
+    return `<button class="bk-btn" data-name="${b.n.toLowerCase()}" onclick="openRd('${b.n}',1)">
+      ${b.n}<span class="bk-ch">${b.c} ch${b.c>1?'s':''} ${rd?'· '+rd+' read':''}</span>
+      ${rd?'<span class="bk-dot"></span>':''}
+    </button>`;
+  }).join('');
+}
+function filterBk(){const q=document.getElementById('bSearch').value.toLowerCase();document.querySelectorAll('.bk-btn').forEach(b=>b.style.display=b.dataset.name.includes(q)?'':'none')}
+
+function getBk(name){return[...BK.old,...BK.new].find(b=>b.n===name)}
+function openRd(name,ch){
+  curBk=getBk(name);if(!curBk)return;curCh=ch;go('reader');
+  document.getElementById('crumb').innerHTML=`<a onclick="go('books')">Books</a> / <span>${curBk.n}</span>`;
+  document.getElementById('rTitle').textContent=curBk.n+' '+curCh;
+  const pp=document.getElementById('chPills');pp.innerHTML='';
+  for(let i=1;i<=curBk.c;i++){const p=document.createElement('button');const k=curBk.n+'_'+i;p.className='ch-p'+(i===ch?' active':'')+(S.read[k]?' read':'');p.textContent=i;p.onclick=()=>loadCh(i);pp.appendChild(p)}
+  loadCh(ch);
+}
+async function loadCh(ch){
+  curCh=ch;document.getElementById('rTitle').textContent=curBk.n+' '+ch;
+  document.querySelectorAll('.ch-p').forEach((p,i)=>p.classList.toggle('active',i+1===ch));
+  document.getElementById('prevB').disabled=ch<=1;document.getElementById('nextB').disabled=ch>=curBk.c;
+  const k=curBk.n+'_'+ch;const rd=S.read[k];const mb=document.getElementById('markB');
+  mb.textContent=rd?'Read':'Mark Read';mb.classList.toggle('done',!!rd);
+  document.getElementById('compPop').classList.remove('show');
+  if(cache[k]){renderV(cache[k]);return}
+  document.getElementById('scrBody').innerHTML='<div class="r-loader"><div class="dot-l"><span></span><span></span><span></span></div></div>';
+  try{const r=await fetch(`https://bible-api.com/${curBk.n.replace(/ /g,'+')}+${ch}?translation=kjv`);if(!r.ok)throw 0;const d=await r.json();cache[k]=d.verses;renderV(d.verses)}
+  catch{document.getElementById('scrBody').innerHTML=`<div style="text-align:center;padding:2rem;color:var(--ink3)"><p>Could not load chapter.</p><button class="btn btn-w" style="margin-top:.8rem" onclick="loadCh(${ch})">Retry</button></div>`}
+}
+function renderV(vs){document.getElementById('scrBody').innerHTML=vs.map(v=>`<p class="verse"><span class="vn">${v.verse}</span>${v.text.trim()}</p>`).join('')}
+function markRead(){const k=curBk.n+'_'+curCh;if(S.read[k])return;S.read[k]=true;save();addXP(10);checkStreak();document.getElementById('compPop').classList.add('show');document.getElementById('markB').textContent='Read';document.getElementById('markB').classList.add('done');document.querySelectorAll('.ch-p')[curCh-1]?.classList.add('read');toast('+10 XP — Chapter complete!')}
+function chDelta(d){const n=curCh+d;if(n>=1&&n<=curBk.c){loadCh(n);window.scrollTo({top:0,behavior:'smooth'})}}
+
+function startQuiz(){quiz={qs:[...QZ].sort(()=>Math.random()-.5).slice(0,7),ci:0,sc:0,done:false};renderQ()}
+function renderQ(){
+  const box=document.getElementById('quizBox');if(quiz.ci>=quiz.qs.length){renderQR();return}
+  const q=quiz.qs[quiz.ci];const L=['A','B','C','D'];
+  box.innerHTML=`<div class="q-card"><div class="q-progress">${quiz.qs.map((_,i)=>`<div class="q-dot ${i<quiz.ci?'done':i===quiz.ci?'cur':''}"></div>`).join('')}</div><div class="q-num">Question ${quiz.ci+1} of ${quiz.qs.length}</div><div class="q-text">${q.q}</div><div class="q-opts" id="qOpts">${q.o.map((o,i)=>`<div class="q-opt" onclick="ansQ(${i})"><div class="q-let">${L[i]}</div><span>${o}</span></div>`).join('')}</div><div class="q-fb" id="qFb"></div><button class="q-next" id="qNext" onclick="nextQ()">Continue →</button></div>`;
+}
+function ansQ(i){
+  if(quiz.done)return;quiz.done=true;const q=quiz.qs[quiz.ci];const opts=document.querySelectorAll('.q-opt');const fb=document.getElementById('qFb');
+  opts.forEach((o,j)=>{o.classList.add('off');if(j===q.a)o.classList.add('correct');if(j===i&&i!==q.a)o.classList.add('wrong')});
+  if(i===q.a){quiz.sc++;addXP(5);fb.className='q-fb show yes';fb.textContent='Correct! ('+q.v+')';toast('+5 XP')}
+  else{fb.className='q-fb show no';fb.textContent='The answer was: '+q.o[q.a]+' ('+q.v+')'}
+  document.getElementById('qNext').classList.add('show');
+}
+function nextQ(){quiz.ci++;quiz.done=false;renderQ()}
+function renderQR(){
+  const s=quiz.sc,n=quiz.qs.length,p=Math.round(s/n*100);
+  if(s>S.best){S.best=s;save();updB()}
+  document.getElementById('quizBox').innerHTML=`<div class="q-card"><div class="q-result"><div class="qr-i">${ICO.trophy}</div><div class="qr-t">${p>=85?'Amazing!':p>=60?'Well Done!':p>=40?'Good Try!':'Keep Studying!'}</div><div class="qr-s">${s} out of ${n} correct</div><div class="qr-xp">+${s*5} XP earned</div><div class="qr-btns"><button class="btn btn-w" onclick="startQuiz()">Play Again</button><button class="btn btn-o" onclick="go('home')">Home</button></div></div></div>`;
+}
+
+init();
+</script>
+</body>
+</html>
