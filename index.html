@@ -9,182 +9,388 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --parchment:#FAF6F0;--cream:#FFF9F2;--warm:#F3EDE3;
+  --bg:#FAF6F0;--bg2:#FFF9F2;--bg3:#F3EDE3;
   --wine:#6B2D3E;--wine-lt:#8B3D50;--wine-glow:rgba(107,45,62,.07);
   --gold:#B8943E;--gold-soft:#D4B86A;--gold-glow:rgba(184,148,62,.1);
   --green:#3D9E5C;--green-glow:rgba(61,158,92,.08);
   --purple:#7B5FC7;--purple-glow:rgba(123,95,199,.08);
   --ink:#2C2420;--ink2:#5C504A;--ink3:#9A8E86;--ink4:#C4BBB2;
+  --danger:#D35;
   --r:14px;--r2:20px;
   --fd:'Cormorant Garamond',Georgia,serif;
   --fb:'Lora',Georgia,serif;
   --fu:'DM Sans',system-ui,sans-serif;
+  --fs:1.02rem;
+}
+[data-theme="dark"]{
+  --bg:#1A1520;--bg2:#231E2A;--bg3:#2C2635;
+  --wine:#C47A8E;--wine-lt:#D49AAB;--wine-glow:rgba(196,122,142,.1);
+  --gold:#D4B86A;--gold-soft:#E0CA8A;--gold-glow:rgba(212,184,106,.1);
+  --green:#5CD07E;--green-glow:rgba(92,208,126,.1);
+  --purple:#B49BF0;--purple-glow:rgba(180,155,240,.1);
+  --ink:#E8E0F0;--ink2:#B8AEC5;--ink3:#7A7186;--ink4:#4A4255;
+  --danger:#F07070;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{font-family:var(--fb);background:var(--parchment);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+body{font-family:var(--fb);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;transition:background .3s,color .3s}
 
-.nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;background:rgba(250,246,240,.9);backdrop-filter:blur(20px);border-bottom:1px solid rgba(44,36,32,.05)}
-.nav-left{display:flex;align-items:center;gap:1.8rem}
-.brand{font-family:var(--fd);font-size:1.35rem;font-weight:700;color:var(--wine);cursor:pointer}
-.brand span{color:var(--gold)}
-.nav-links{display:flex;gap:.3rem;list-style:none}
-.nav-links a{font-family:var(--fu);font-size:.78rem;font-weight:600;color:var(--ink3);text-decoration:none;padding:.4rem .8rem;border-radius:100px;cursor:pointer;transition:all .25s;letter-spacing:.02em}
+/* AUTH */
+.auth-overlay{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.auth-overlay.hidden{display:none}
+.auth-box{max-width:380px;width:100%;text-align:center}
+.auth-box .ab-icon svg{width:48px;height:48px;margin-bottom:1rem}
+.auth-box h1{font-family:var(--fd);font-size:2rem;font-weight:700;color:var(--wine);margin-bottom:.2rem}
+.auth-box h1 span{color:var(--gold)}
+.auth-box .ab-sub{font-size:.85rem;color:var(--ink2);margin-bottom:1.8rem}
+.auth-card{background:var(--bg2);border-radius:var(--r2);padding:1.8rem;border:1px solid rgba(128,128,128,.08);text-align:left}
+.auth-card h2{font-family:var(--fu);font-size:.95rem;font-weight:800;color:var(--ink);margin-bottom:1rem;text-align:center}
+.a-field{margin-bottom:.9rem}
+.a-field label{display:block;font-family:var(--fu);font-size:.68rem;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem}
+.a-field input{width:100%;font-family:var(--fu);font-size:.88rem;padding:.65rem .9rem;background:var(--bg);border:1px solid rgba(128,128,128,.12);border-radius:10px;color:var(--ink);outline:none;transition:all .3s}
+.a-field input:focus{border-color:var(--wine);box-shadow:0 0 0 3px var(--wine-glow)}
+.a-err{font-family:var(--fu);font-size:.72rem;color:var(--danger);margin-bottom:.6rem;display:none;text-align:center}
+.a-err.show{display:block}
+.a-btn{width:100%;font-family:var(--fu);font-size:.85rem;font-weight:700;padding:.75rem;background:var(--wine);color:var(--bg);border:none;border-radius:10px;cursor:pointer;transition:all .3s;margin-top:.3rem}
+.a-btn:hover{opacity:.9;transform:translateY(-1px)}
+.a-switch{font-family:var(--fu);font-size:.75rem;color:var(--ink3);margin-top:1rem;text-align:center}
+.a-switch a{color:var(--wine);font-weight:700;cursor:pointer}
+
+/* NAV — slim, 4 links + avatar */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:.7rem 1.5rem;display:flex;align-items:center;justify-content:space-between;background:rgba(250,246,240,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(128,128,128,.06);transition:background .3s}
+[data-theme="dark"] .nav{background:rgba(26,21,32,.88)}
+.nav-left{display:flex;align-items:center;gap:1.5rem}
+.brand{font-family:var(--fd);font-size:1.2rem;font-weight:700;color:var(--wine);cursor:pointer}.brand span{color:var(--gold)}
+.nav-links{display:flex;gap:.2rem}
+.nav-links a{font-family:var(--fu);font-size:.72rem;font-weight:600;color:var(--ink3);text-decoration:none;padding:.35rem .65rem;border-radius:8px;cursor:pointer;transition:all .2s}
 .nav-links a:hover{color:var(--ink2)}
-.nav-links a.active{background:var(--wine);color:var(--cream)}
-.nav-badges{display:flex;gap:.5rem;align-items:center}
-.badge{display:flex;align-items:center;gap:.25rem;font-family:var(--fu);font-size:.72rem;font-weight:700;padding:.3rem .6rem;border-radius:100px}
-.badge-streak{background:rgba(240,160,50,.1);color:#C48820}
-.badge-xp{background:var(--purple-glow);color:var(--purple)}
-.hamburger{display:none;background:none;border:none;cursor:pointer;padding:6px;flex-direction:column;gap:5px}
-.hamburger span{display:block;width:20px;height:2px;background:var(--ink);border-radius:2px;transition:.3s}
+.nav-links a.active{background:var(--wine);color:var(--bg)}
+.nav-right{display:flex;align-items:center;gap:.4rem}
+.nav-badge{font-family:var(--fu);font-size:.68rem;font-weight:700;padding:.25rem .5rem;border-radius:6px;display:flex;align-items:center;gap:.2rem}
+.nb-s{background:rgba(240,160,50,.1);color:#C48820}
+.nb-x{background:var(--purple-glow);color:var(--purple)}
+.nav-avatar{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--fu);font-size:.65rem;font-weight:800;color:#fff;cursor:pointer;transition:transform .2s;flex-shrink:0}
+.nav-avatar:hover{transform:scale(1.1)}
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:4px;flex-direction:column;gap:4px}
+.hamburger span{display:block;width:18px;height:2px;background:var(--ink);border-radius:2px;transition:.3s}
 
-.view{display:none}.view.active{display:block;animation:fadeIn .3s ease}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.pad{max-width:860px;margin:0 auto;padding:5rem 1.5rem 3rem}
+/* VIEWS */
+.view{display:none}.view.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.pad{max-width:820px;margin:0 auto;padding:4.5rem 1.5rem 3rem}
 
-.hero{padding:6rem 1.5rem 3rem;text-align:center;max-width:660px;margin:0 auto}
-.hero-icon{width:48px;height:48px;margin:0 auto 1rem;opacity:.45}
-.hero-icon svg{width:100%;height:100%}
-.hero h1{font-family:var(--fd);font-size:clamp(2.4rem,5vw,3.8rem);font-weight:700;color:var(--wine);line-height:1.08;margin-bottom:.8rem}
-.hero h1 em{font-style:italic;color:var(--gold);font-weight:500}
-.hero-sub{font-size:1rem;color:var(--ink2);line-height:1.7;margin-bottom:2rem}
-.hero-btns{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
-.btn{font-family:var(--fu);font-size:.8rem;font-weight:700;padding:.7rem 1.6rem;border-radius:100px;border:none;cursor:pointer;transition:all .3s;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem}
-.btn-w{background:var(--wine);color:var(--cream)}.btn-w:hover{background:var(--wine-lt);transform:translateY(-1px);box-shadow:0 6px 20px rgba(107,45,62,.18)}
-.btn-o{background:var(--warm);color:var(--ink);border:1px solid rgba(44,36,32,.06)}.btn-o:hover{background:var(--cream);transform:translateY(-1px)}
+/* COMMON */
+.btn{font-family:var(--fu);font-size:.78rem;font-weight:700;padding:.6rem 1.4rem;border-radius:10px;border:none;cursor:pointer;transition:all .25s;display:inline-flex;align-items:center;gap:.35rem}
+.btn-w{background:var(--wine);color:var(--bg)}.btn-w:hover{opacity:.9;transform:translateY(-1px)}
+.btn-o{background:var(--bg3);color:var(--ink);border:1px solid rgba(128,128,128,.06)}.btn-o:hover{background:var(--bg2);transform:translateY(-1px)}
+.btn-sm{font-size:.7rem;padding:.4rem .9rem}
+.sec-lbl{font-family:var(--fu);font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.2rem}
+.sec-t{font-family:var(--fd);font-size:1.5rem;font-weight:700;color:var(--wine)}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1rem}
+.sec-more{font-family:var(--fu);font-size:.72rem;font-weight:700;color:var(--purple);background:none;border:none;cursor:pointer}
 
-.stats{display:flex;gap:.6rem;justify-content:center;margin:1.5rem auto 0;flex-wrap:wrap}
-.stat{background:var(--cream);border:1px solid rgba(44,36,32,.04);border-radius:var(--r);padding:.7rem 1.2rem;text-align:center;min-width:100px}
-.stat-n{font-family:var(--fu);font-size:1.1rem;font-weight:800;line-height:1}
-.stat-l{font-family:var(--fu);font-size:.62rem;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-top:.15rem}
+/* CARDS */
+.card{background:var(--bg2);border-radius:var(--r);padding:1.3rem;border:1px solid rgba(128,128,128,.05);transition:all .3s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.05)}
+.card-clickable{cursor:pointer}
 
-.verse-bar{background:var(--wine);color:var(--cream);text-align:center;padding:2.2rem 1.5rem;position:relative;overflow:hidden}
-.verse-bar::before{content:'\201C';font-family:var(--fd);font-size:10rem;position:absolute;top:-1.5rem;left:50%;transform:translateX(-50%);opacity:.06;color:var(--gold)}
-.verse-bar blockquote{font-family:var(--fd);font-size:clamp(1rem,2.2vw,1.3rem);font-weight:400;font-style:italic;line-height:1.65;max-width:600px;margin:0 auto .6rem;position:relative}
-.verse-bar cite{font-family:var(--fu);font-size:.72rem;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-soft)}
+/* HOME */
+.home-welcome{padding:4.5rem 1.5rem 1rem;max-width:820px;margin:0 auto}
+.hw-row{display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem}
+.hw-ava{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--fu);font-size:1rem;font-weight:800;color:#fff;flex-shrink:0}
+.hw-text h2{font-family:var(--fd);font-size:1.5rem;font-weight:700;color:var(--wine);line-height:1.2}
+.hw-text p{font-family:var(--fu);font-size:.75rem;color:var(--ink3)}
 
-.sec{max-width:860px;margin:0 auto;padding:2.5rem 1.5rem}
-.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.2rem}
-.sec-lbl{font-family:var(--fu);font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.2rem}
-.sec-t{font-family:var(--fd);font-size:1.6rem;font-weight:700;color:var(--wine)}
-.sec-more{font-family:var(--fu);font-size:.75rem;font-weight:700;color:var(--purple);background:none;border:none;cursor:pointer}
+/* Continue reading card */
+.continue-card{display:flex;align-items:center;gap:1rem;background:var(--bg2);border-radius:var(--r);padding:1rem 1.2rem;border:1px solid rgba(128,128,128,.05);cursor:pointer;transition:all .25s;margin-bottom:1rem}
+.continue-card:hover{border-color:var(--wine-glow);transform:translateY(-1px)}
+.cc-play{width:36px;height:36px;border-radius:10px;background:var(--wine);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cc-play svg{width:16px;height:16px;fill:var(--bg)}
+.cc-info{flex:1}
+.cc-info .cc-title{font-family:var(--fu);font-size:.88rem;font-weight:700}
+.cc-info .cc-sub{font-family:var(--fu);font-size:.7rem;color:var(--ink3)}
 
-/* Story cards */
-.stories-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
-.story-c{background:var(--cream);border-radius:var(--r);padding:1.4rem;cursor:pointer;transition:all .3s;border:1px solid transparent;position:relative}
-.story-c:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(44,36,32,.07);border-color:rgba(107,45,62,.06)}
-.story-c .s-top{display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem}
-.story-c .s-ico{width:32px;height:32px;flex-shrink:0}
+/* Daily challenge */
+.daily-card{background:linear-gradient(135deg,#2D1F5E,#1A1040);border-radius:var(--r);padding:1.3rem;color:#E8E0F0;border:1px solid rgba(155,123,244,.12);margin-bottom:1rem}
+[data-theme="dark"] .daily-card{border-color:rgba(155,123,244,.2)}
+.daily-card .dc-lbl{font-family:var(--fu);font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.3rem}
+.daily-card .dc-title{font-family:var(--fd);font-size:1.2rem;font-weight:700;margin-bottom:.5rem}
+.daily-card .dc-btns{display:flex;gap:.5rem;align-items:center}
+.daily-card .dc-xp{font-family:var(--fu);font-size:.68rem;font-weight:700;color:var(--gold)}
+.daily-card.done{opacity:.5}
+
+/* Verse bar */
+.verse-bar{background:var(--wine);text-align:center;padding:1.8rem 1.5rem;position:relative;overflow:hidden;margin-bottom:1rem;border-radius:var(--r)}
+.verse-bar::before{content:'\201C';font-family:var(--fd);font-size:8rem;position:absolute;top:-1rem;left:50%;transform:translateX(-50%);opacity:.06;color:var(--gold)}
+.verse-bar blockquote{font-family:var(--fd);font-size:clamp(.95rem,2vw,1.15rem);font-weight:400;font-style:italic;line-height:1.6;max-width:550px;margin:0 auto .4rem;color:rgba(255,255,255,.9);position:relative}
+.verse-bar cite{font-family:var(--fu);font-size:.68rem;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-soft)}
+
+/* Stats mini row */
+.stats-row{display:flex;gap:.5rem;margin-bottom:1.2rem}
+.sr-item{flex:1;background:var(--bg2);border-radius:10px;padding:.6rem;text-align:center;border:1px solid rgba(128,128,128,.04)}
+.sr-n{font-family:var(--fu);font-size:1rem;font-weight:800}
+.sr-l{font-family:var(--fu);font-size:.55rem;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:.1rem}
+
+/* STORY CARDS — improved with colored left border */
+.stories-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.8rem}
+.story-c{background:var(--bg2);border-radius:var(--r);padding:1.2rem 1.2rem 1.2rem 1.4rem;cursor:pointer;transition:all .3s;border:1px solid rgba(128,128,128,.05);border-left:3px solid var(--gold);position:relative}
+.story-c[data-cat="Beginnings"],.story-c[data-cat="Patriarchs"]{border-left-color:var(--gold)}
+.story-c[data-cat="Exodus"],.story-c[data-cat="Kingdom"]{border-left-color:#4A8DBF}
+.story-c[data-cat="Exile"]{border-left-color:var(--green)}
+.story-c[data-cat="Gospel"],.story-c[data-cat="Parables"]{border-left-color:var(--purple)}
+.story-c[data-cat="Passion"],.story-c[data-cat="Church"]{border-left-color:var(--wine)}
+.story-c:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.story-c .s-top{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
+.story-c .s-ico{width:36px;height:36px;flex-shrink:0;background:var(--bg3);border-radius:8px;padding:4px;display:flex;align-items:center;justify-content:center}
 .story-c .s-ico svg{width:100%;height:100%}
 .story-c .s-check{margin-left:auto}
-.story-c .s-check svg{width:16px;height:16px}
-.story-c h3{font-family:var(--fd);font-size:1.15rem;font-weight:600;color:var(--wine)}
-.story-c .s-ref{font-family:var(--fu);font-size:.68rem;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem}
-.story-c p{font-size:.82rem;color:var(--ink2);line-height:1.55}
-.story-c .s-cat{display:inline-block;font-family:var(--fu);font-size:.6rem;font-weight:700;padding:.15rem .45rem;border-radius:100px;margin-top:.5rem;letter-spacing:.04em;text-transform:uppercase}
-.cat-ot{background:rgba(184,148,62,.12);color:var(--gold)}
-.cat-nt{background:var(--purple-glow);color:var(--purple)}
-.cat-law{background:rgba(61,158,92,.1);color:var(--green)}
+.story-c .s-check svg{width:14px;height:14px}
+.story-c h3{font-family:var(--fd);font-size:1.1rem;font-weight:600;color:var(--wine)}
+.story-c .s-ref{font-family:var(--fu);font-size:.65rem;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.3rem}
+.story-c p{font-size:.78rem;color:var(--ink2);line-height:1.5}
+.story-c .s-cat{display:inline-block;font-family:var(--fu);font-size:.55rem;font-weight:700;padding:.15rem .4rem;border-radius:5px;margin-top:.4rem;letter-spacing:.04em;text-transform:uppercase;background:var(--bg3);color:var(--ink3)}
 
-/* Tabs for stories filter */
-.filter-tabs{display:flex;gap:.3rem;margin-bottom:1.2rem;flex-wrap:wrap}
-.f-tab{font-family:var(--fu);font-size:.72rem;font-weight:700;padding:.35rem .8rem;border-radius:100px;border:none;cursor:pointer;transition:all .25s;background:var(--warm);color:var(--ink3)}
-.f-tab.active{background:var(--wine);color:var(--cream)}
+/* Filters */
+.filter-tabs{display:flex;gap:.25rem;margin-bottom:1rem;flex-wrap:wrap}
+.f-tab{font-family:var(--fu);font-size:.68rem;font-weight:700;padding:.3rem .65rem;border-radius:6px;border:none;cursor:pointer;transition:all .2s;background:var(--bg3);color:var(--ink3)}
+.f-tab.active{background:var(--wine);color:var(--bg)}
 
-/* Books */
-.testament-tabs{display:flex;gap:.3rem;margin-bottom:1rem}
-.t-tab{font-family:var(--fu);font-size:.78rem;font-weight:700;padding:.45rem 1rem;border-radius:100px;border:none;cursor:pointer;transition:all .25s;background:var(--warm);color:var(--ink2)}
-.t-tab.active{background:var(--wine);color:var(--cream)}
-.search-w{position:relative;margin-bottom:1rem}
-.search-w .si{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink4)}
-.search-i{width:100%;font-family:var(--fu);font-size:.85rem;padding:.7rem .9rem .7rem 2.5rem;background:var(--cream);border:1px solid rgba(44,36,32,.06);border-radius:100px;color:var(--ink);outline:none;transition:all .3s}
-.search-i:focus{border-color:var(--wine);box-shadow:0 0 0 3px var(--wine-glow)}
-.books-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem}
-.bk-btn{font-family:var(--fu);font-size:.82rem;font-weight:600;padding:.65rem .8rem;background:var(--cream);border:1px solid rgba(44,36,32,.04);border-radius:var(--r);cursor:pointer;text-align:left;transition:all .25s;color:var(--ink);position:relative;overflow:hidden}
-.bk-btn:hover{background:var(--wine);color:var(--cream);transform:translateY(-1px)}
-.bk-btn .bk-ch{display:block;font-size:.65rem;color:var(--ink3);margin-top:.1rem}
+/* BOOKS */
+.books-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem}
+.bk-btn{font-family:var(--fu);font-size:.8rem;font-weight:600;padding:.6rem .75rem;background:var(--bg2);border:1px solid rgba(128,128,128,.05);border-radius:10px;cursor:pointer;text-align:left;transition:all .2s;color:var(--ink);position:relative}
+.bk-btn:hover{background:var(--wine);color:var(--bg);transform:translateY(-1px)}
+.bk-btn .bk-ch{display:block;font-size:.6rem;color:var(--ink3);margin-top:.1rem}
 .bk-btn:hover .bk-ch{color:rgba(255,255,255,.6)}
-.bk-btn .bk-dot{position:absolute;top:.6rem;right:.6rem;width:6px;height:6px;border-radius:50%;background:var(--green)}
+.bk-btn .bk-dot{position:absolute;top:.5rem;right:.5rem;width:5px;height:5px;border-radius:50%;background:var(--green)}
+.t-tabs{display:flex;gap:.25rem;margin-bottom:.8rem}
+.t-tab{font-family:var(--fu);font-size:.72rem;font-weight:700;padding:.4rem .8rem;border-radius:8px;border:none;cursor:pointer;transition:all .2s;background:var(--bg3);color:var(--ink3)}
+.t-tab.active{background:var(--wine);color:var(--bg)}
+.search-w{position:relative;margin-bottom:.8rem}
+.search-w .si{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--ink4)}
+.search-i{width:100%;font-family:var(--fu);font-size:.82rem;padding:.6rem .8rem .6rem 2.2rem;background:var(--bg2);border:1px solid rgba(128,128,128,.08);border-radius:10px;color:var(--ink);outline:none;transition:all .3s}
+.search-i:focus{border-color:var(--wine);box-shadow:0 0 0 3px var(--wine-glow)}
 
-/* Reader */
-.reader{max-width:680px;margin:0 auto;padding:5rem 1.5rem 3rem}
-.r-crumb{font-family:var(--fu);font-size:.75rem;color:var(--ink3);margin-bottom:1.5rem;display:flex;align-items:center;gap:.4rem}
-.r-crumb a{color:var(--wine);text-decoration:none;cursor:pointer}.r-crumb a:hover{text-decoration:underline}
-.r-title{font-family:var(--fd);font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:700;color:var(--wine);margin-bottom:.3rem}
-.r-sub{font-family:var(--fu);font-size:.72rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:1.5rem}
-.ch-pills{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:1.5rem;padding-bottom:1.2rem;border-bottom:1px solid rgba(44,36,32,.06)}
-.ch-p{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-family:var(--fu);font-size:.75rem;font-weight:600;background:var(--cream);border:1px solid transparent;border-radius:8px;cursor:pointer;transition:all .2s;color:var(--ink3)}
+/* READER */
+.reader{max-width:660px;margin:0 auto;padding:4.5rem 1.5rem 3rem}
+.r-crumb{font-family:var(--fu);font-size:.72rem;color:var(--ink3);margin-bottom:1.2rem;display:flex;align-items:center;gap:.35rem}
+.r-crumb a{color:var(--wine);text-decoration:none;cursor:pointer}
+.r-title{font-family:var(--fd);font-size:clamp(1.6rem,3vw,2.4rem);font-weight:700;color:var(--wine);margin-bottom:.25rem}
+.r-sub{font-family:var(--fu);font-size:.68rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:.8rem}
+
+/* Reader toolbar */
+.r-toolbar{display:flex;gap:.4rem;margin-bottom:1.2rem;flex-wrap:wrap;align-items:center}
+.r-tbtn{font-family:var(--fu);font-size:.65rem;font-weight:600;padding:.3rem .6rem;background:var(--bg2);border:1px solid rgba(128,128,128,.06);border-radius:6px;cursor:pointer;transition:all .2s;color:var(--ink3);display:flex;align-items:center;gap:.25rem}
+.r-tbtn:hover{background:var(--wine-glow);color:var(--wine)}
+.r-tbtn.active{background:var(--wine);color:var(--bg);border-color:var(--wine)}
+.r-tbtn svg{width:12px;height:12px}
+.font-slider{width:80px;height:3px;accent-color:var(--wine);cursor:pointer}
+
+/* Chapter pills — compact for long books */
+.ch-pills{display:flex;flex-wrap:wrap;gap:.2rem;margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:1px solid rgba(128,128,128,.06);max-height:120px;overflow-y:auto}
+.ch-pills.expanded{max-height:none}
+.ch-p{width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-family:var(--fu);font-size:.68rem;font-weight:600;background:var(--bg2);border:1px solid transparent;border-radius:6px;cursor:pointer;transition:all .15s;color:var(--ink3)}
 .ch-p:hover{background:var(--wine-glow);color:var(--wine)}
-.ch-p.active{background:var(--wine);color:var(--cream)}
+.ch-p.active{background:var(--wine);color:var(--bg)}
 .ch-p.read{background:var(--green-glow);color:var(--green);border-color:rgba(61,158,92,.1)}
-.ch-p.read.active{background:var(--wine);color:var(--cream)}
-.verse{margin-bottom:.4rem;line-height:1.9;font-size:1.02rem;color:var(--ink)}
-.vn{font-family:var(--fu);font-size:.65rem;font-weight:800;color:var(--wine);vertical-align:super;margin-right:.25rem;opacity:.5}
+.ch-p.read.active{background:var(--wine);color:var(--bg)}
+.ch-expand{font-family:var(--fu);font-size:.65rem;font-weight:700;color:var(--purple);background:none;border:none;cursor:pointer;margin-bottom:1rem;display:none}
+
+/* Verses */
+.verse{margin-bottom:.3rem;line-height:1.85;font-size:var(--fs);color:var(--ink);cursor:pointer;padding:.15rem .3rem;border-radius:4px;transition:background .2s}
+.verse:hover{background:var(--gold-glow)}
+.vn{font-family:var(--fu);font-size:.6rem;font-weight:800;color:var(--wine);vertical-align:super;margin-right:.2rem;opacity:.6}
 .r-loader{display:flex;justify-content:center;padding:3rem}
-.dot-l{display:flex;gap:.3rem}.dot-l span{width:8px;height:8px;background:var(--wine);border-radius:50%;animation:bounce .6s infinite alternate;opacity:.4}
+.dot-l{display:flex;gap:.25rem}.dot-l span{width:7px;height:7px;background:var(--wine);border-radius:50%;animation:bounce .6s infinite alternate;opacity:.4}
 .dot-l span:nth-child(2){animation-delay:.15s}.dot-l span:nth-child(3){animation-delay:.3s}
-@keyframes bounce{to{opacity:1;transform:translateY(-6px)}}
-.ch-nav{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;padding-top:1.2rem;border-top:1px solid rgba(44,36,32,.06)}
-.ch-btn{font-family:var(--fu);font-size:.78rem;font-weight:600;padding:.6rem 1.2rem;background:var(--cream);border:1px solid rgba(44,36,32,.06);border-radius:100px;cursor:pointer;transition:all .25s;color:var(--ink2)}
-.ch-btn:hover{background:var(--wine);color:var(--cream)}
-.ch-btn:disabled{opacity:.25;cursor:not-allowed}.ch-btn:disabled:hover{background:var(--cream);color:var(--ink2)}
+@keyframes bounce{to{opacity:1;transform:translateY(-5px)}}
+
+/* Related */
+.related-sec{margin-top:1.5rem;padding-top:1.2rem;border-top:1px solid rgba(128,128,128,.06)}
+.related-sec h3{font-family:var(--fu);font-size:.72rem;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.6rem}
+.related-cards{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.3rem;scrollbar-width:none}
+.related-cards::-webkit-scrollbar{display:none}
+.rel-card{flex:0 0 180px;background:var(--bg2);border-radius:10px;padding:.8rem;cursor:pointer;border:1px solid transparent;transition:all .2s}
+.rel-card:hover{border-color:var(--wine-glow)}
+.rel-card h4{font-family:var(--fd);font-size:.92rem;font-weight:600;color:var(--wine)}
+.rel-card .rc-ref{font-family:var(--fu);font-size:.6rem;color:var(--gold);font-weight:700}
+
+.ch-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem;padding-top:1rem;border-top:1px solid rgba(128,128,128,.06)}
+.ch-btn{font-family:var(--fu);font-size:.72rem;font-weight:600;padding:.5rem 1rem;background:var(--bg2);border:1px solid rgba(128,128,128,.06);border-radius:8px;cursor:pointer;transition:all .2s;color:var(--ink2)}
+.ch-btn:hover{background:var(--wine);color:var(--bg)}
+.ch-btn:disabled{opacity:.2;cursor:not-allowed}.ch-btn:disabled:hover{background:var(--bg2);color:var(--ink2)}
 .mark-btn{background:var(--green);color:#fff;border:none}.mark-btn:hover{background:#35884F}
 .mark-btn.done{background:var(--green-glow);color:var(--green);pointer-events:none}
-.complete-pop{text-align:center;padding:1.5rem;margin-top:1.5rem;background:var(--green-glow);border-radius:var(--r);border:1px solid rgba(61,158,92,.12);display:none}
-.complete-pop.show{display:block;animation:popIn .35s ease}
+.complete-pop{text-align:center;padding:1.2rem;margin-top:1rem;background:var(--green-glow);border-radius:var(--r);border:1px solid rgba(61,158,92,.12);display:none}
+.complete-pop.show{display:block;animation:popIn .3s ease}
 @keyframes popIn{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
-.complete-pop .cp-t{font-family:var(--fu);font-size:.9rem;font-weight:800;color:var(--green)}
-.complete-pop .cp-xp{font-family:var(--fu);font-size:.75rem;font-weight:700;color:var(--gold);margin-top:.3rem}
 
-/* Quiz */
-.quiz-area{max-width:560px;margin:0 auto}
-.q-card{background:var(--cream);border-radius:var(--r2);padding:2rem;border:1px solid rgba(44,36,32,.04)}
-.q-progress{display:flex;gap:.25rem;margin-bottom:1.5rem}
-.q-dot{flex:1;height:3px;border-radius:100px;background:var(--warm);transition:background .3s}
+/* Share tooltip */
+.share-tip{position:fixed;z-index:200;background:var(--bg2);border:1px solid rgba(128,128,128,.1);border-radius:12px;padding:1rem;box-shadow:0 8px 30px rgba(0,0,0,.12);width:90%;max-width:340px;left:50%;transform:translateX(-50%);bottom:20px;opacity:0;pointer-events:none;transition:all .25s}
+.share-tip.show{opacity:1;pointer-events:all}
+.share-tip .st-v{font-family:var(--fd);font-size:.92rem;font-style:italic;color:var(--wine);line-height:1.5;margin-bottom:.3rem}
+.share-tip .st-r{font-family:var(--fu);font-size:.65rem;color:var(--gold);font-weight:700;margin-bottom:.6rem}
+.share-tip .st-btns{display:flex;gap:.4rem}
+.share-tip .st-x{position:absolute;top:.5rem;right:.7rem;background:none;border:none;cursor:pointer;color:var(--ink3);font-size:.9rem}
+
+
+/* QUIZ */
+.quiz-area{max-width:520px;margin:0 auto}
+.q-card{background:var(--bg2);border-radius:var(--r2);padding:1.8rem;border:1px solid rgba(128,128,128,.05)}
+.q-progress{display:flex;gap:.2rem;margin-bottom:1.2rem}
+.q-dot{flex:1;height:3px;border-radius:100px;background:var(--bg3);transition:background .3s}
 .q-dot.done{background:var(--green)}.q-dot.cur{background:var(--gold)}
-.q-num{font-family:var(--fu);font-size:.68rem;font-weight:700;color:var(--purple);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem}
-.q-text{font-family:var(--fd);font-size:1.2rem;font-weight:600;color:var(--wine);line-height:1.5;margin-bottom:1.5rem}
-.q-opts{display:flex;flex-direction:column;gap:.5rem}
-.q-opt{display:flex;align-items:center;gap:.7rem;padding:.8rem 1rem;background:var(--parchment);border:2px solid rgba(44,36,32,.06);border-radius:var(--r);cursor:pointer;transition:all .2s;font-family:var(--fu);font-size:.88rem;font-weight:600;color:var(--ink)}
+.q-num{font-family:var(--fu);font-size:.62rem;font-weight:700;color:var(--purple);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.3rem}
+.q-type{font-family:var(--fu);font-size:.55rem;font-weight:700;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.7rem;display:inline-block;background:var(--bg3);padding:.15rem .4rem;border-radius:5px}
+.q-text{font-family:var(--fd);font-size:1.15rem;font-weight:600;color:var(--wine);line-height:1.5;margin-bottom:1.2rem}
+.q-blank{border-bottom:2px dashed var(--gold);padding:0 .2rem;color:var(--purple);font-weight:700}
+.q-opts{display:flex;flex-direction:column;gap:.4rem}
+.q-opt{display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem;background:var(--bg);border:2px solid rgba(128,128,128,.06);border-radius:10px;cursor:pointer;transition:all .2s;font-family:var(--fu);font-size:.82rem;font-weight:600;color:var(--ink)}
 .q-opt:hover{border-color:var(--wine-glow);background:var(--wine-glow)}
-.q-opt .q-let{width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:var(--warm);border-radius:7px;font-size:.7rem;font-weight:800;color:var(--ink2);flex-shrink:0}
+.q-opt .q-let{width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:var(--bg3);border-radius:6px;font-size:.65rem;font-weight:800;color:var(--ink3);flex-shrink:0}
 .q-opt.correct{border-color:var(--green);background:var(--green-glow)}.q-opt.correct .q-let{background:var(--green);color:#fff}
-.q-opt.wrong{border-color:#D35;background:rgba(221,51,85,.06)}.q-opt.wrong .q-let{background:#D35;color:#fff}
+.q-opt.wrong{border-color:var(--danger);background:rgba(211,51,85,.06)}.q-opt.wrong .q-let{background:var(--danger);color:#fff}
 .q-opt.off{pointer-events:none}
-.q-fb{font-family:var(--fu);font-size:.82rem;font-weight:600;margin-top:1rem;padding:.7rem;border-radius:var(--r);display:none}
-.q-fb.show{display:block;animation:popIn .25s ease}
-.q-fb.yes{background:var(--green-glow);color:var(--green)}.q-fb.no{background:rgba(221,51,85,.06);color:#D35}
-.q-next{font-family:var(--fu);font-size:.82rem;font-weight:700;padding:.65rem 1.5rem;background:var(--wine);color:var(--cream);border:none;border-radius:100px;cursor:pointer;margin-top:1rem;display:none;transition:all .25s}
-.q-next.show{display:inline-block;animation:popIn .25s ease}.q-next:hover{background:var(--wine-lt)}
-.q-result{text-align:center;padding:1.5rem 0}
-.q-result .qr-i{margin-bottom:.5rem}.q-result .qr-i svg{width:56px;height:56px}
-.q-result .qr-t{font-family:var(--fd);font-size:1.5rem;font-weight:700;color:var(--wine)}
-.q-result .qr-s{font-size:.85rem;color:var(--ink2);margin:.3rem 0 1rem}
-.q-result .qr-xp{display:inline-flex;align-items:center;gap:.3rem;background:var(--gold-glow);padding:.4rem 1rem;border-radius:100px;font-family:var(--fu);font-size:.85rem;font-weight:800;color:var(--gold);margin-bottom:1.2rem}
-.q-result .qr-btns{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.q-fb{font-family:var(--fu);font-size:.78rem;font-weight:600;margin-top:.8rem;padding:.6rem;border-radius:10px;display:none}
+.q-fb.show{display:block;animation:popIn .2s ease}
+.q-fb.yes{background:var(--green-glow);color:var(--green)}.q-fb.no{background:rgba(211,51,85,.08);color:var(--danger)}
+.q-next{font-family:var(--fu);font-size:.78rem;font-weight:700;padding:.55rem 1.2rem;background:var(--wine);color:var(--bg);border:none;border-radius:10px;cursor:pointer;margin-top:.8rem;display:none;transition:all .2s}
+.q-next.show{display:inline-block;animation:popIn .2s ease}
+.q-result{text-align:center;padding:1rem 0}
+.q-result .qr-t{font-family:var(--fd);font-size:1.4rem;font-weight:700;color:var(--wine);margin-top:.4rem}
+.q-result .qr-s{font-size:.82rem;color:var(--ink2);margin:.3rem 0 .8rem}
+.q-result .qr-xp{display:inline-flex;align-items:center;gap:.3rem;background:var(--gold-glow);padding:.35rem .8rem;border-radius:8px;font-family:var(--fu);font-size:.8rem;font-weight:800;color:var(--gold);margin-bottom:1rem}
 
-.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-10px);font-family:var(--fu);font-size:.78rem;font-weight:700;padding:.5rem 1rem;border-radius:100px;background:var(--ink);color:var(--cream);opacity:0;transition:all .3s;z-index:200;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+/* PROFILE — contains plans, badges, progress, settings */
+.prof-head{text-align:center;padding-bottom:1.5rem;border-bottom:1px solid rgba(128,128,128,.06);margin-bottom:1.5rem}
+.prof-ava{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.8rem;font-weight:700;color:#fff;margin:0 auto .8rem}
+.prof-name{font-family:var(--fd);font-size:1.6rem;font-weight:700;color:var(--wine)}
+.prof-email{font-family:var(--fu);font-size:.72rem;color:var(--ink3);margin-top:.15rem}
+.prof-joined{font-family:var(--fu);font-size:.62rem;color:var(--ink4);margin-top:.2rem}
+.prof-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:1rem}
+.ps{background:var(--bg2);border-radius:10px;padding:.7rem;text-align:center;border:1px solid rgba(128,128,128,.04)}
+.ps-n{font-family:var(--fu);font-size:1.1rem;font-weight:900}
+.ps-l{font-family:var(--fu);font-size:.55rem;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-top:.1rem}
+
+/* Profile sections */
+.prof-sec{margin-bottom:2rem}
+.prof-sec h3{font-family:var(--fu);font-size:.78rem;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.8rem}
+
+/* Plans */
+.plan-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.8rem}
+.plan-card{background:var(--bg2);border-radius:var(--r);padding:1.2rem;border:1px solid rgba(128,128,128,.04);cursor:pointer;transition:all .25s}
+.plan-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.05)}
+.plan-card h4{font-family:var(--fd);font-size:1.05rem;font-weight:700;color:var(--wine);margin-bottom:.2rem}
+.plan-card .pc-d{font-size:.75rem;color:var(--ink2);line-height:1.4;margin-bottom:.5rem}
+.plan-card .pc-m{font-family:var(--fu);font-size:.62rem;color:var(--ink3);font-weight:600}
+.plan-card .pc-bar{height:3px;background:var(--bg3);border-radius:100px;margin-top:.5rem;overflow:hidden}
+.plan-card .pc-fill{height:100%;background:var(--green);border-radius:100px}
+
+.plan-day{display:flex;align-items:center;gap:.8rem;padding:.6rem 0;border-bottom:1px solid rgba(128,128,128,.05);cursor:pointer;transition:background .15s}
+.plan-day:hover{background:var(--bg2);margin:0 -.4rem;padding:.6rem .4rem;border-radius:6px}
+.pd-num{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-family:var(--fu);font-size:.68rem;font-weight:800;background:var(--bg3);color:var(--ink3);flex-shrink:0}
+.pd-num.done{background:var(--green);color:#fff}.pd-num.today{background:var(--gold);color:#fff}
+.pd-title{font-family:var(--fu);font-size:.82rem;font-weight:700}.pd-ref{font-family:var(--fu);font-size:.65rem;color:var(--ink3)}
+
+/* Badges */
+.badges-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.6rem}
+.bdg{background:var(--bg2);border-radius:10px;padding:1rem;text-align:center;border:1px solid rgba(128,128,128,.04);transition:all .3s;cursor:pointer}
+.bdg.unlocked{border-color:rgba(184,148,62,.15);background:var(--gold-glow)}
+.bdg.unlocked:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.bdg.locked{opacity:.3;filter:grayscale(.8)}
+.bdg .bdg-ico{margin-bottom:.3rem}.bdg .bdg-ico svg{width:32px;height:32px}
+.bdg .bdg-n{font-family:var(--fu);font-size:.68rem;font-weight:700;color:var(--wine)}
+.bdg .bdg-d{font-family:var(--fu);font-size:.55rem;color:var(--ink3);margin-top:.1rem}
+
+/* Badge detail modal */
+.bdg-modal{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:1.5rem}
+.bdg-modal.show{display:flex}
+.bdg-modal-box{background:var(--bg);border-radius:var(--r2);padding:2rem;text-align:center;max-width:300px;width:100%;animation:popIn .3s ease}
+.bdg-modal-box .bm-ico svg{width:56px;height:56px;margin-bottom:.8rem}
+.bdg-modal-box .bm-n{font-family:var(--fd);font-size:1.4rem;font-weight:700;color:var(--wine)}
+.bdg-modal-box .bm-d{font-size:.82rem;color:var(--ink2);margin:.3rem 0 1rem}
+.bdg-modal-box .bm-status{font-family:var(--fu);font-size:.72rem;font-weight:700;padding:.3rem .8rem;border-radius:6px;display:inline-block}
+.bm-unlocked{background:var(--green-glow);color:var(--green)}
+.bm-locked{background:var(--bg3);color:var(--ink3)}
+
+/* Progress map — all 66 books */
+.pmap-book{display:flex;align-items:center;gap:.6rem;padding:.35rem 0}
+.pm-n{font-family:var(--fu);font-size:.68rem;font-weight:600;width:100px;flex-shrink:0;color:var(--ink2);text-align:right}
+.pm-bar{flex:1;height:6px;background:var(--bg3);border-radius:100px;overflow:hidden}
+.pm-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:100px;transition:width .5s;min-width:0}
+.pm-pct{font-family:var(--fu);font-size:.6rem;font-weight:700;color:var(--ink3);width:30px}
+
+/* Bookmarks */
+.bm-list{display:flex;flex-direction:column;gap:.5rem}
+.bm-item{background:var(--bg2);border-radius:10px;padding:.8rem 1rem;border:1px solid rgba(128,128,128,.04);display:flex;align-items:flex-start;gap:.8rem;cursor:pointer;transition:all .2s}
+.bm-item:hover{border-color:var(--wine-glow)}
+.bm-item .bm-text{flex:1;font-family:var(--fd);font-size:.88rem;font-style:italic;color:var(--ink);line-height:1.5}
+.bm-item .bm-ref{font-family:var(--fu);font-size:.62rem;color:var(--gold);font-weight:700;margin-top:.2rem;display:block}
+.bm-item .bm-del{background:none;border:none;color:var(--ink4);cursor:pointer;font-size:.8rem;padding:.2rem;flex-shrink:0}
+
+/* Settings */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid rgba(128,128,128,.05)}
+.setting-row .sr-left{font-family:var(--fu);font-size:.85rem;font-weight:600}
+.setting-row .sr-desc{font-family:var(--fu);font-size:.65rem;color:var(--ink3)}
+.toggle{width:40px;height:22px;background:var(--bg3);border-radius:100px;cursor:pointer;position:relative;transition:background .3s;border:none;padding:0;flex-shrink:0}
+.toggle.on{background:var(--green)}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:2px;left:2px;transition:transform .3s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.toggle.on::after{transform:translateX(18px)}
+
+/* SEARCH */
+.search-results{display:flex;flex-direction:column;gap:.5rem;margin-top:1rem}
+.sr-result{background:var(--bg2);border-radius:10px;padding:.8rem 1rem;cursor:pointer;border:1px solid rgba(128,128,128,.04);transition:all .2s}
+.sr-result:hover{border-color:var(--wine-glow)}
+.sr-result .sr-text{font-family:var(--fb);font-size:.85rem;color:var(--ink);line-height:1.5}
+.sr-result .sr-text mark{background:var(--gold-glow);color:var(--ink);border-radius:2px;padding:0 .1rem}
+.sr-result .sr-ref{font-family:var(--fu);font-size:.62rem;color:var(--gold);font-weight:700;margin-top:.2rem}
+
+/* TOAST */
+.toast{position:fixed;top:52px;left:50%;transform:translateX(-50%) translateY(-8px);font-family:var(--fu);font-size:.72rem;font-weight:700;padding:.4rem .9rem;border-radius:8px;background:var(--ink);color:var(--bg);opacity:0;transition:all .25s;z-index:200;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-footer{text-align:center;padding:2rem 1.5rem;border-top:1px solid rgba(44,36,32,.06);margin-top:2rem}
-footer p{font-family:var(--fu);font-size:.72rem;color:var(--ink3);line-height:1.6}
+footer{text-align:center;padding:1.5rem;border-top:1px solid rgba(128,128,128,.06);margin-top:1.5rem}
+footer p{font-family:var(--fu);font-size:.65rem;color:var(--ink3)}
 
-@media(max-width:700px){
-  .nav{padding:.8rem 1.2rem}
-  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(250,246,240,.98);backdrop-filter:blur(20px);flex-direction:column;padding:1rem 1.5rem;gap:.3rem;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+@media(max-width:640px){
+  .nav{padding:.6rem 1rem}
+  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);backdrop-filter:blur(20px);flex-direction:column;padding:.8rem 1.2rem;gap:.2rem;box-shadow:0 6px 20px rgba(0,0,0,.06)}
   .nav-links.open{display:flex}
   .hamburger{display:flex}
-  .hero{padding:5rem 1.2rem 2rem}
+  .nav-badge{display:none}
+  .pad{padding:4rem 1rem 2.5rem}
+  .home-welcome{padding:4rem 1rem .8rem}
+  .reader{padding:4rem 1rem 2.5rem}
   .stories-g{grid-template-columns:1fr}
-  .books-g{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
-  .reader{padding:4.5rem 1.2rem 2rem}
-  .stats{gap:.4rem}.stat{min-width:80px;padding:.5rem .8rem}
+  .books-g{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+  .prof-stats{grid-template-columns:repeat(2,1fr)}
+  .plan-cards{grid-template-columns:1fr}
+  .pmap-book .pm-n{width:70px;font-size:.6rem}
+  .badges-g{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+  .stats-row{flex-wrap:wrap}
 }
 </style>
 </head>
 <body>
 
+<!-- AUTH -->
+<div class="auth-overlay" id="authOverlay">
+<div class="auth-box">
+  <div class="ab-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#6B2D3E" stroke-width="1.5" stroke-linecap="round"><path d="M24 6v36M6 24h36"/><path d="M24 6c-2 6-8 10-8 18a8 8 0 0016 0c0-8-6-12-8-18z"/><circle cx="24" cy="10" r="2" fill="#B8943E" stroke="#B8943E"/></svg></div>
+  <h1>The <span>Word</span></h1>
+  <p class="ab-sub">King James Version Bible Study</p>
+  <div class="auth-card" id="authCard">
+    <h2 id="authTitle">Create Account</h2>
+    <div class="a-field" id="nameField"><label>Name</label><input type="text" id="aName" placeholder="Your name"></div>
+    <div class="a-field"><label>Email</label><input type="email" id="aEmail" placeholder="you@example.com"></div>
+    <div class="a-field"><label>Password</label><input type="password" id="aPass" placeholder="Choose a password"></div>
+    <div class="a-err" id="aErr"></div>
+    <button class="a-btn" id="aBtn" onclick="authSubmit()">Sign Up</button>
+    <div class="a-switch" id="aSwitch">Already have an account? <a onclick="toggleAuth()">Log in</a></div>
+  </div>
+</div>
+</div>
+
+<!-- NAV -->
 <nav class="nav">
   <div class="nav-left">
     <div class="brand" onclick="go('home')">The <span>Word</span></div>
@@ -195,72 +401,48 @@ footer p{font-family:var(--fu);font-size:.72rem;color:var(--ink3);line-height:1.
       <a onclick="go('quiz')" data-v="quiz">Quiz</a>
     </div>
   </div>
-  <div class="nav-badges">
-    <div class="badge badge-streak"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 2c0 4-4 6-4 10a4 4 0 108 0c0-4-4-6-4-10z"/></svg> <span id="streakN">0</span></div>
-    <div class="badge badge-xp"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> <span id="xpN">0</span></div>
+  <div class="nav-right">
+    <div class="nav-badge nb-s" id="nbS"></div>
+    <div class="nav-badge nb-x" id="nbX"></div>
+    <div class="nav-avatar" id="navAva" onclick="go('profile')"></div>
   </div>
-  <button class="hamburger" id="ham" aria-label="Menu"><span></span><span></span><span></span></button>
+  <button class="hamburger" id="ham"><span></span><span></span><span></span></button>
 </nav>
 
 <div class="toast" id="toast"></div>
+<div class="share-tip" id="shareTip"><button class="st-x" onclick="closeShare()">&times;</button><div class="st-v" id="stV"></div><div class="st-r" id="stR"></div><div class="st-btns"><button class="btn btn-w btn-sm" onclick="copyVerse()">Copy</button><button class="btn btn-o btn-sm" onclick="shareNative()">Share</button><button class="btn btn-o btn-sm" onclick="bookmarkVerse()">Bookmark</button></div></div>
+<div class="bdg-modal" id="bdgModal" onclick="this.classList.remove('show')"><div class="bdg-modal-box" onclick="event.stopPropagation()"><div class="bm-ico" id="bmIco"></div><div class="bm-n" id="bmN"></div><div class="bm-d" id="bmD"></div><div class="bm-status" id="bmS"></div></div></div>
 
 <!-- HOME -->
 <div class="view active" id="v-home">
-  <section class="hero">
-    <div class="hero-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#6B2D3E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6v36M6 24h36"/><path d="M24 6c-2 6-8 10-8 18a8 8 0 0016 0c0-8-6-12-8-18z" fill="none"/><circle cx="24" cy="10" r="2" fill="#B8943E" stroke="#B8943E" stroke-width="1"/></svg></div>
-    <h1>Explore the<br><em>Holy Bible</em></h1>
-    <p class="hero-sub">Read, learn, and discover the timeless wisdom of Scripture.<br>Every word from the King James Version.</p>
-    <div class="hero-btns">
-      <button class="btn btn-w" onclick="go('books')">Browse Books</button>
-      <button class="btn btn-o" onclick="go('stories')">Stories</button>
-      <button class="btn btn-o" onclick="go('quiz')">Quiz</button>
-    </div>
-    <div class="stats">
-      <div class="stat"><div class="stat-n" id="s-ch">0</div><div class="stat-l">Chapters Read</div></div>
-      <div class="stat"><div class="stat-n" style="color:#C48820" id="s-str">0</div><div class="stat-l">Day Streak</div></div>
-      <div class="stat"><div class="stat-n" style="color:var(--purple)" id="s-xp">0</div><div class="stat-l">Total XP</div></div>
-    </div>
-  </section>
-
-  <section class="verse-bar">
-    <blockquote id="dVerse"></blockquote>
-    <cite id="dRef"></cite>
-  </section>
-
-  <section class="sec">
-    <div class="sec-head">
-      <div><p class="sec-lbl">Begin Your Journey</p><h2 class="sec-t">Bible Stories</h2></div>
-      <button class="sec-more" onclick="go('stories')">See all →</button>
-    </div>
+  <div class="home-welcome" id="homeWelcome"></div>
+  <div style="max-width:820px;margin:0 auto;padding:0 1.5rem">
+    <div id="continueCard"></div>
+    <div id="dailyCard"></div>
+    <div class="verse-bar" id="verseBar"><blockquote id="dV"></blockquote><cite id="dR"></cite></div>
+    <div class="stats-row" id="statsRow"></div>
+    <div class="sec-head"><div><p class="sec-lbl">Explore</p><h2 class="sec-t">Bible Stories</h2></div><button class="sec-more" onclick="go('stories')">See all →</button></div>
     <div class="stories-g" id="homeStories"></div>
-  </section>
+  </div>
 </div>
 
 <!-- BOOKS -->
 <div class="view" id="v-books">
-  <div class="pad">
-    <p class="sec-lbl">The Holy Bible</p>
-    <h2 class="sec-t" style="margin-bottom:1.2rem">Books of the Bible</h2>
-    <div class="search-w">
-      <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-      <input type="text" class="search-i" id="bSearch" placeholder="Search books..." oninput="filterBk()">
-    </div>
-    <div class="testament-tabs">
-      <button class="t-tab active" data-t="old" onclick="togT('old')">Old Testament</button>
-      <button class="t-tab" data-t="new" onclick="togT('new')">New Testament</button>
-    </div>
-    <div class="books-g" id="bkGrid"></div>
-  </div>
+<div class="pad">
+  <p class="sec-lbl">The Holy Bible</p><h2 class="sec-t" style="margin-bottom:.8rem">Books of the Bible</h2>
+  <div class="search-w"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg><input type="text" class="search-i" id="bSearch" placeholder="Search books..." oninput="filterBk()"></div>
+  <div class="t-tabs"><button class="t-tab active" data-t="old" onclick="togT('old')">Old Testament</button><button class="t-tab" data-t="new" onclick="togT('new')">New Testament</button></div>
+  <div class="books-g" id="bkGrid"></div>
+</div>
 </div>
 
 <!-- STORIES -->
 <div class="view" id="v-stories">
-  <div class="pad">
-    <p class="sec-lbl">Learn & Discover</p>
-    <h2 class="sec-t" style="margin-bottom:.8rem">Bible Stories</h2>
-    <div class="filter-tabs" id="filterTabs"></div>
-    <div class="stories-g" id="allStories"></div>
-  </div>
+<div class="pad">
+  <p class="sec-lbl">Learn & Discover</p><h2 class="sec-t" style="margin-bottom:.6rem">Bible Stories</h2>
+  <div class="filter-tabs" id="filterTabs"></div>
+  <div class="stories-g" id="allStories"></div>
+</div>
 </div>
 
 <!-- READER -->
@@ -269,356 +451,484 @@ footer p{font-family:var(--fu);font-size:.72rem;color:var(--ink3);line-height:1.
     <div class="r-crumb" id="crumb"></div>
     <h1 class="r-title" id="rTitle"></h1>
     <p class="r-sub">King James Version</p>
-    <div class="ch-pills" id="chPills"></div>
-    <div id="scrBody"><div class="r-loader"><div class="dot-l"><span></span><span></span><span></span></div></div></div>
-    <div class="complete-pop" id="compPop">
-      <div class="cp-t">Chapter Complete!</div>
-      <div class="cp-xp">+10 XP</div>
+    <div class="r-toolbar">
+      <button class="r-tbtn" id="markTop" onclick="markRead()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg> Mark Read</button>
+      <label style="display:flex;align-items:center;gap:.3rem;font-family:var(--fu);font-size:.62rem;font-weight:600;color:var(--ink3)">Aa<input type="range" class="font-slider" min="14" max="22" value="16" oninput="setFontSize(this.value)"></label>
     </div>
+    <div class="ch-pills" id="chPills"></div>
+    <button class="ch-expand" id="chExpand" onclick="expandCh()">Show all chapters</button>
+    <div id="scrBody"></div>
+    <div class="complete-pop" id="compPop"><div style="font-family:var(--fu);font-size:.85rem;font-weight:800;color:var(--green)">Chapter Complete!</div><div style="font-family:var(--fu);font-size:.7rem;color:var(--gold);margin-top:.2rem">+10 XP</div></div>
+    <div id="relStories"></div>
     <div class="ch-nav">
-      <button class="ch-btn" id="prevB" onclick="chDelta(-1)">&larr; Previous</button>
+      <button class="ch-btn" id="prevB" onclick="chD(-1)">&larr; Prev</button>
       <button class="ch-btn mark-btn" id="markB" onclick="markRead()">Mark Read</button>
-      <button class="ch-btn" id="nextB" onclick="chDelta(1)">Next &rarr;</button>
+      <button class="ch-btn" id="nextB" onclick="chD(1)">Next &rarr;</button>
     </div>
   </div>
 </div>
 
 <!-- QUIZ -->
 <div class="view" id="v-quiz">
-  <div class="pad">
-    <p class="sec-lbl">Test Your Knowledge</p>
-    <h2 class="sec-t" style="margin-bottom:1.2rem">Daily Quiz</h2>
-    <div class="quiz-area" id="quizBox"></div>
-  </div>
+<div class="pad">
+  <p class="sec-lbl">Test Your Knowledge</p><h2 class="sec-t" style="margin-bottom:1rem">Daily Quiz</h2>
+  <div class="quiz-area" id="quizBox"></div>
+</div>
 </div>
 
-<footer><p>King James Version — Public Domain<br>All scripture sourced exclusively from the KJV translation.</p></footer>
+<!-- PROFILE (contains plans, badges, progress, bookmarks, settings) -->
+<div class="view" id="v-profile">
+<div class="pad">
+  <div class="prof-head">
+    <div class="prof-ava" id="pAva"></div>
+    <div class="prof-name" id="pName"></div>
+    <div class="prof-email" id="pEmail"></div>
+    <div class="prof-joined" id="pJoin"></div>
+    <div class="prof-stats" id="pStats"></div>
+  </div>
+
+  <div class="prof-sec"><h3>Reading Plans</h3><div id="plansArea"></div></div>
+  <div class="prof-sec"><h3>Badges</h3><div class="badges-g" id="badgesG"></div></div>
+  <div class="prof-sec"><h3>Progress Map</h3><p style="font-size:.75rem;color:var(--ink3);margin-bottom:.8rem" id="pmapSum"></p><div id="pmapBody"></div></div>
+  <div class="prof-sec"><h3>Bookmarks</h3><div id="bmArea"></div></div>
+  <div class="prof-sec">
+    <h3>Settings</h3>
+    <div class="setting-row"><div><div class="sr-left">Dark Mode</div><div class="sr-desc">Switch to a dark theme</div></div><button class="toggle" id="darkToggle" onclick="toggleDark()"></button></div>
+    <div class="setting-row"><div><div class="sr-left">Edit Name</div><div class="sr-desc" id="editNameDesc"></div></div><button class="btn btn-o btn-sm" onclick="editName()">Edit</button></div>
+  </div>
+  <div style="text-align:center;margin-top:1.5rem"><button class="btn btn-o" style="color:var(--danger)" onclick="logOut()">Log Out</button></div>
+</div>
+</div>
+
+<footer><p>King James Version — Public Domain. All scripture from the KJV.</p></footer>
 
 <script>
-// ===== SVG ICONS =====
-const ICO = {
-  creation:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="10"/><path d="M10 14c2-2 5-3 8-1M12 20c3 1 6 0 8-2"/><path d="M16 6v2M16 24v2M6 16h2M24 16h2" stroke="#B8943E"/><circle cx="24" cy="8" r="3" stroke="#B8943E" fill="rgba(184,148,62,.15)"/></svg>`,
-  fall:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 28V12"/><path d="M10 8c0-3 3-5 6-5s6 2 6 5c0 4-6 6-6 6s-6-2-6-6z" fill="rgba(184,148,62,.1)"/><circle cx="16" cy="6" r="1.5" fill="#B8943E" stroke="#B8943E"/><path d="M10 20c-2 2-3 5-3 8M22 20c2 2 3 5 3 8"/></svg>`,
-  ark:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22c2-1 4 1 6 0s4-1 6 0 4 1 6 0 4-1 6 0"/><path d="M6 18h20v4c0 1-2 2-10 2s-10-1-10-2z" fill="rgba(184,148,62,.08)"/><path d="M10 18v-4h12v4"/><path d="M14 14v-3h4v3" stroke="#B8943E"/><path d="M4 26c2-1 4 1 6 0s4-1 6 0 4 1 6 0 4-1 6 0" opacity=".4"/></svg>`,
-  tower:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 28h8M13 28V18h6v10M14 18v-6h4v6M15 12V8h2v4" fill="rgba(184,148,62,.06)"/><path d="M12 28h8M13 28V18h6v10M14 18v-6h4v6M15 12V8h2v4"/><path d="M10 22h12M11 25h10" opacity=".3"/><path d="M6 6c3 2 5 0 7-1M19 5c3 1 5 3 8 1" stroke="#B8943E" opacity=".5"/></svg>`,
-  abraham:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 28L16 8l8 20" stroke="#B8943E" opacity=".3"/><path d="M16 4l1 3-1 1-1-1z" fill="#B8943E" stroke="#B8943E"/><circle cx="16" cy="4" r="1" fill="#B8943E"/><path d="M6 28h20"/><path d="M10 22l6-8 6 8" opacity=".4"/><circle cx="8" cy="8" r="1" fill="#B8943E" opacity=".4"/><circle cx="24" cy="10" r="1" fill="#B8943E" opacity=".3"/><circle cx="20" cy="5" r=".8" fill="#B8943E" opacity=".5"/></svg>`,
-  burning:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 28c-2-3-1-6 1-8s3-5 1-8" stroke="#B8943E"/><path d="M16 28c-1-3 0-6 2-8s2-5 0-8" stroke="#B8943E"/><path d="M22 28c0-3 1-6-1-8s-1-5 1-8" stroke="#B8943E"/><ellipse cx="16" cy="28" rx="8" ry="2" opacity=".3"/><circle cx="16" cy="18" r="3" fill="rgba(184,148,62,.15)" stroke="#B8943E" opacity=".5"/></svg>`,
-  redsea:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16c2-6 4-8 8-8" stroke="#B8943E"/><path d="M28 16c-2-6-4-8-8-8" stroke="#B8943E"/><path d="M12 8v16M20 8v16" opacity=".3"/><path d="M4 20c2-4 4-6 8-6M28 20c-2-4-4-6-8-6" stroke="#B8943E" opacity=".5"/><path d="M14 14h4M14 18h4M14 22h4" opacity=".2"/></svg>`,
-  tablets:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a4 4 0 014-4h4v20H5z" fill="rgba(184,148,62,.06)"/><path d="M19 10a4 4 0 014-4h0a4 4 0 014 4v16H19z" fill="rgba(184,148,62,.06)"/><path d="M5 10a4 4 0 014-4h4v20H5zM19 6h4a4 4 0 014 4v16H19z"/><path d="M8 12h2M8 16h2M8 20h2M22 12h2M22 16h2M22 20h2" stroke="#B8943E"/></svg>`,
-  sling:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="20" r="3" fill="rgba(184,148,62,.1)"/><path d="M15 20c4-2 8-6 12-8"/><path d="M9 20c-4-1-5-4-5-6" opacity=".5"/><rect x="20" y="6" width="8" height="14" rx="2" opacity=".2" fill="rgba(107,45,62,.08)"/><path d="M22 8v10M26 8v10" opacity=".2"/></svg>`,
-  lion:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="8" fill="rgba(184,148,62,.08)"/><circle cx="16" cy="16" r="5"/><circle cx="14" cy="15" r="1" fill="#6B2D3E"/><circle cx="18" cy="15" r="1" fill="#6B2D3E"/><path d="M14 18c1 1 3 1 4 0"/><path d="M8 12c-1-3 0-5 2-6M24 12c1-3 0-5-2-6M8 20c-2 1-3 3-2 5M24 20c2 1 3 3 2 5" stroke="#B8943E"/></svg>`,
-  whale:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18c0-5 4-10 10-10s10 5 10 10c0 4-4 8-10 8s-10-4-10-8z" fill="rgba(184,148,62,.06)"/><circle cx="12" cy="15" r="1" fill="#6B2D3E"/><path d="M18 18c-1 1-3 1-4 0"/><path d="M26 14c2-2 3-4 2-6" stroke="#B8943E"/><path d="M4 24c3-1 5 0 7 0s4-1 6 0 4 1 6 0 5-1 7 0" opacity=".3"/></svg>`,
-  manger:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l1 2h-2z" fill="#B8943E" stroke="#B8943E"/><path d="M16 6v4" stroke="#B8943E" opacity=".5"/><path d="M10 18h12l2 8H8z" fill="rgba(184,148,62,.06)"/><path d="M10 18h12l2 8H8z"/><path d="M12 18v-4h8v4" opacity=".4"/><path d="M14 14c0-1 1-2 2-2s2 1 2 2" stroke="#B8943E"/></svg>`,
-  mountain:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 26L16 6l12 20z" fill="rgba(184,148,62,.06)"/><path d="M4 26L16 6l12 20"/><path d="M12 26l4-8 4 8" opacity=".3"/><circle cx="16" cy="10" r="1.5" fill="#B8943E" stroke="#B8943E" opacity=".6"/></svg>`,
-  fish:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16c4-6 10-6 16-2-6 4-12 4-16-2z" fill="rgba(184,148,62,.06)"/><path d="M6 16c4-6 10-6 16-2"/><path d="M6 16c4 4 10 6 16 2"/><path d="M22 14l4-2v8l-4-2"/><circle cx="10" cy="15" r="1" fill="#6B2D3E"/><path d="M10 24c2-1 4 0 6-1s4 0 6-1" opacity=".3"/></svg>`,
-  waves:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14c3-3 5 0 8-1s5-3 8 0 5 2 8-1"/><path d="M4 20c3-3 5 0 8-1s5-3 8 0 5 2 8-1" opacity=".5"/><circle cx="16" cy="10" r="1" fill="#6B2D3E"/><path d="M16 4v6" stroke="#B8943E"/><path d="M14 6h4" stroke="#B8943E"/></svg>`,
-  hand:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22c0-3 2-5 4-6l2-1v-4c0-1 1-2 2-2s2 1 2 2v8"/><path d="M20 19c1 0 3 1 3 3v2c0 3-2 5-6 5h-2c-3 0-5-2-6-5" fill="rgba(184,148,62,.06)"/><path d="M8 12c1-2 3-3 5-3" stroke="#B8943E" opacity=".4"/></svg>`,
-  path:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 28c2-8 6-10 8-14s2-8 0-10" stroke="#B8943E" opacity=".5"/><circle cx="16" cy="4" r="2" fill="rgba(184,148,62,.15)" stroke="#B8943E"/><path d="M6 26h20" opacity=".3"/><path d="M12 28l-2-4M20 28l2-4" opacity=".2"/><path d="M10 20h4M18 12h3" stroke="#B8943E" opacity=".3"/></svg>`,
-  cross:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4v24M8 10h16"/><path d="M12 28h8" opacity=".3"/></svg>`,
-  tomb:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 28h20"/><path d="M8 28V14a8 8 0 0116 0v14" fill="rgba(184,148,62,.06)"/><path d="M8 28V14a8 8 0 0116 0v14"/><circle cx="20" cy="20" r="2" stroke="#B8943E"/><path d="M12 16h8v8h-8z" opacity=".15" fill="#6B2D3E"/><path d="M12 28v-4h8v4" opacity=".2"/></svg>`,
-  dove:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18c-4 0-6 4-4 6l8-4c2-1 6-2 8-6l2-4c-4 0-6 2-8 2s-4-2-6 0c-1 1 0 4 0 6z" fill="rgba(184,148,62,.06)"/><circle cx="20" cy="12" r="1" fill="#6B2D3E"/><path d="M6 26l4-6" stroke="#B8943E" opacity=".5"/></svg>`,
-  lightning:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4L10 16h6l-4 12 12-14h-7z" fill="rgba(184,148,62,.1)"/></svg>`,
-  scroll:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h16v20H8z" fill="rgba(184,148,62,.06)"/><path d="M8 6c-2 0-3 1-3 3v2c0 1 1 2 3 2M8 26c-2 0-3-1-3-3M24 6c2 0 3 1 3 3v2c0 1-1 2-3 2M24 26c2 0 3-1 3-3"/><path d="M12 12h8M12 16h6M12 20h7" stroke="#B8943E" opacity=".5"/></svg>`,
-  crown:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22l3-10 5 5 4-8 4 8 5-5 3 10z" fill="rgba(184,148,62,.1)"/><path d="M6 22h20"/><circle cx="16" cy="9" r="1.5" fill="#B8943E"/></svg>`,
-  lamp:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h8l2 6H10z" fill="rgba(184,148,62,.06)"/><path d="M12 20c0-4-3-6-3-10a7 7 0 0114 0c0 4-3 6-3 10"/><path d="M16 4v2" stroke="#B8943E"/><path d="M22 8l1.5-1.5M10 8L8.5 6.5" stroke="#B8943E" opacity=".5"/></svg>`,
-  vine:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4v24"/><path d="M16 10c4 0 6 2 6 4s-2 3-4 2" stroke="#B8943E"/><path d="M16 16c-4 0-6 2-6 4s2 3 4 2" stroke="#B8943E"/><circle cx="22" cy="12" r="1.5" fill="rgba(184,148,62,.2)" stroke="#B8943E"/><circle cx="10" cy="18" r="1.5" fill="rgba(184,148,62,.2)" stroke="#B8943E"/><circle cx="20" cy="22" r="1.5" fill="rgba(184,148,62,.2)" stroke="#B8943E"/></svg>`,
-  sheep:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="16" cy="18" rx="8" ry="6" fill="rgba(184,148,62,.06)"/><circle cx="16" cy="12" r="4"/><circle cx="14" cy="11" r=".8" fill="#6B2D3E"/><circle cx="18" cy="11" r=".8" fill="#6B2D3E"/><path d="M12 24v3M20 24v3" stroke="#B8943E"/></svg>`,
-  well:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="16" cy="20" rx="8" ry="4" fill="rgba(184,148,62,.06)"/><ellipse cx="16" cy="20" rx="8" ry="4"/><path d="M8 20v4c0 2 4 4 8 4s8-2 8-4v-4"/><path d="M12 20V8M20 20V8M12 8h8" stroke="#B8943E"/><path d="M16 8v-4" stroke="#B8943E"/></svg>`,
-  coat:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h8l2 20H10z" fill="rgba(184,148,62,.06)"/><path d="M12 6h8l2 20H10z"/><path d="M14 6v20M18 6v20" stroke="#B8943E" opacity=".3"/><path d="M12 10h8M12 16h8" opacity=".2"/></svg>`,
-  baby:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20h12c0 4-3 8-6 8s-6-4-6-8z" fill="rgba(184,148,62,.06)"/><circle cx="16" cy="14" r="5"/><circle cx="14" cy="13" r=".8" fill="#6B2D3E"/><circle cx="18" cy="13" r=".8" fill="#6B2D3E"/><path d="M14 16c1 1 3 1 4 0"/><path d="M8 22h16" opacity=".2"/></svg>`,
-  harp:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6c0 8-2 14-2 20h4c0-6 2-12 6-16"/><path d="M18 10c2 4 4 10 4 16h-4" stroke="#B8943E"/><path d="M12 12v12M15 10v14M18 12v12" opacity=".3"/></svg>`,
-  bread:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="16" cy="18" rx="10" ry="6" fill="rgba(184,148,62,.08)"/><ellipse cx="16" cy="18" rx="10" ry="6"/><path d="M6 18v3c0 3 4 5 10 5s10-2 10-5v-3"/><path d="M10 16c1-2 3-3 6-3s5 1 6 3" stroke="#B8943E" opacity=".4"/></svg>`,
-  cup:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h12v10c0 4-3 6-6 6s-6-2-6-6z" fill="rgba(184,148,62,.08)"/><path d="M10 8h12v10c0 4-3 6-6 6s-6-2-6-6z"/><path d="M13 26h6M16 24v2"/><path d="M22 12c2 0 4 1 4 3s-2 3-4 3" stroke="#B8943E"/></svg>`,
-  gate:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 28V12a10 10 0 0120 0v16" fill="rgba(184,148,62,.06)"/><path d="M6 28V12a10 10 0 0120 0v16"/><path d="M13 28v-8h6v8"/><path d="M6 28h20"/><circle cx="16" cy="8" r="2" fill="rgba(184,148,62,.2)"/></svg>`,
-  eye:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16s5-8 12-8 12 8 12 8-5 8-12 8-12-8-12-8z"/><circle cx="16" cy="16" r="4" fill="rgba(184,148,62,.1)"/><circle cx="16" cy="16" r="2" fill="#B8943E"/></svg>`,
-  ladder:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 28L18 4M20 28L26 4" stroke="#B8943E" opacity=".6"/><path d="M13 24h8M14 20h8M16 16h8M17 12h8M18 8h8" opacity=".4"/><circle cx="8" cy="26" r="2" fill="rgba(184,148,62,.15)" stroke="#6B2D3E"/></svg>`,
-  wall:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="12" width="24" height="16" rx="1" fill="rgba(184,148,62,.06)"/><path d="M4 12h24M4 18h24M4 24h24"/><path d="M10 12v6M18 12v6M14 18v6M22 18v6M8 24v4M16 24v4M24 24v4"/></svg>`,
-  chariot:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h14l2-6H10z" fill="rgba(184,148,62,.06)"/><circle cx="10" cy="24" r="3"/><circle cx="22" cy="24" r="3"/><path d="M24 14l4-4" stroke="#B8943E"/><path d="M10 20v-6" opacity=".3"/></svg>`,
-  staff:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 28V10"/><path d="M14 10c0-3 3-5 5-5s3 2 3 4-2 3-4 3" stroke="#B8943E"/><path d="M8 22c2-1 4 0 6-1s4 0 6-1" opacity=".3"/></svg>`,
-  trophy:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h12v8c0 4-3 6-6 6s-6-2-6-6z" fill="rgba(184,148,62,.1)"/><path d="M10 6h12v8c0 4-3 6-6 6s-6-2-6-6z"/><path d="M10 10c-2 0-4 1-4 3s2 3 4 3M22 10c2 0 4 1 4 3s-2 3-4 3"/><path d="M14 20v3h4v-3M12 23h8M16 23v3"/></svg>`
+// ===== ICONS =====
+const IC={
+creation:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><circle cx="16" cy="16" r="10"/><path d="M10 14c2-2 5-3 8-1M12 20c3 1 6 0 8-2"/><path d="M16 6v2M16 24v2M6 16h2M24 16h2" stroke="#B8943E"/><circle cx="24" cy="8" r="3" stroke="#B8943E" fill="rgba(184,148,62,.15)"/></svg>`,
+fall:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M16 28V12"/><path d="M10 8c0-3 3-5 6-5s6 2 6 5c0 4-6 6-6 6s-6-2-6-6z" fill="rgba(184,148,62,.1)"/><circle cx="16" cy="6" r="1.5" fill="#B8943E" stroke="#B8943E"/></svg>`,
+ark:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M4 22c2-1 4 1 6 0s4-1 6 0 4 1 6 0 4-1 6 0"/><path d="M6 18h20v4c0 1-2 2-10 2s-10-1-10-2z" fill="rgba(184,148,62,.08)"/><path d="M10 18v-4h12v4"/><path d="M14 14v-3h4v3" stroke="#B8943E"/></svg>`,
+tower:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M12 28h8M13 28V18h6v10M14 18v-6h4v6M15 12V8h2v4"/></svg>`,
+abraham:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M16 4l1 3-1 1-1-1z" fill="#B8943E" stroke="#B8943E"/><path d="M6 28h20"/><circle cx="8" cy="8" r="1" fill="#B8943E" opacity=".4"/><circle cx="24" cy="10" r="1" fill="#B8943E" opacity=".3"/></svg>`,
+burning:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.3" stroke-linecap="round"><path d="M10 28c-2-3-1-6 1-8s3-5 1-8"/><path d="M16 28c-1-3 0-6 2-8s2-5 0-8"/><path d="M22 28c0-3 1-6-1-8s-1-5 1-8"/></svg>`,
+redsea:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.3" stroke-linecap="round"><path d="M4 16c2-6 4-8 8-8"/><path d="M28 16c-2-6-4-8-8-8"/><path d="M12 8v16M20 8v16" opacity=".3" stroke="#6B2D3E"/></svg>`,
+tablets:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M5 10a4 4 0 014-4h4v20H5z" fill="rgba(184,148,62,.06)"/><path d="M19 6h4a4 4 0 014 4v16H19z" fill="rgba(184,148,62,.06)"/><path d="M5 10a4 4 0 014-4h4v20H5zM19 6h4a4 4 0 014 4v16H19z"/><path d="M8 12h2M8 16h2M22 12h2M22 16h2" stroke="#B8943E"/></svg>`,
+sling:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><circle cx="12" cy="20" r="3" fill="rgba(184,148,62,.1)"/><path d="M15 20c4-2 8-6 12-8"/></svg>`,
+lion:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><circle cx="16" cy="16" r="8" fill="rgba(184,148,62,.08)"/><circle cx="16" cy="16" r="5"/><circle cx="14" cy="15" r="1" fill="#6B2D3E"/><circle cx="18" cy="15" r="1" fill="#6B2D3E"/><path d="M14 18c1 1 3 1 4 0"/><path d="M8 12c-1-3 0-5 2-6M24 12c1-3 0-5-2-6" stroke="#B8943E"/></svg>`,
+whale:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M6 18c0-5 4-10 10-10s10 5 10 10c0 4-4 8-10 8s-10-4-10-8z" fill="rgba(184,148,62,.06)"/><circle cx="12" cy="15" r="1" fill="#6B2D3E"/><path d="M26 14c2-2 3-4 2-6" stroke="#B8943E"/></svg>`,
+manger:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M16 4l1 2h-2z" fill="#B8943E" stroke="#B8943E"/><path d="M10 18h12l2 8H8z" fill="rgba(184,148,62,.06)"/><path d="M10 18h12l2 8H8z"/></svg>`,
+mountain:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M4 26L16 6l12 20z" fill="rgba(184,148,62,.06)"/><path d="M4 26L16 6l12 20"/></svg>`,
+fish:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M6 16c4-6 10-6 16-2-6 4-12 4-16-2z" fill="rgba(184,148,62,.06)"/><path d="M22 14l4-2v8l-4-2"/><circle cx="10" cy="15" r="1" fill="#6B2D3E"/></svg>`,
+waves:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M4 14c3-3 5 0 8-1s5-3 8 0 5 2 8-1"/><path d="M4 20c3-3 5 0 8-1s5-3 8 0 5 2 8-1" opacity=".5"/></svg>`,
+hand:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M10 22c0-3 2-5 4-6l2-1v-4c0-1 1-2 2-2s2 1 2 2v8"/><path d="M20 19c1 0 3 1 3 3v2c0 3-2 5-6 5h-2c-3 0-5-2-6-5" fill="rgba(184,148,62,.06)"/></svg>`,
+path:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.3" stroke-linecap="round" opacity=".6"><path d="M8 28c2-8 6-10 8-14s2-8 0-10"/><circle cx="16" cy="4" r="2" fill="rgba(184,148,62,.15)"/></svg>`,
+cross:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.5" stroke-linecap="round"><path d="M16 4v24M8 10h16"/></svg>`,
+tomb:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M8 28V14a8 8 0 0116 0v14" fill="rgba(184,148,62,.06)"/><path d="M8 28V14a8 8 0 0116 0v14"/><circle cx="20" cy="20" r="2" stroke="#B8943E"/></svg>`,
+dove:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M10 18c-4 0-6 4-4 6l8-4c2-1 6-2 8-6l2-4c-4 0-6 2-8 2s-4-2-6 0c-1 1 0 4 0 6z" fill="rgba(184,148,62,.06)"/><circle cx="20" cy="12" r="1" fill="#6B2D3E"/></svg>`,
+lightning:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.5" stroke-linecap="round"><path d="M18 4L10 16h6l-4 12 12-14h-7z" fill="rgba(184,148,62,.1)"/></svg>`,
+scroll:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M8 6h16v20H8z" fill="rgba(184,148,62,.06)"/><path d="M12 12h8M12 16h6M12 20h7" stroke="#B8943E" opacity=".5"/></svg>`,
+crown:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.3" stroke-linecap="round"><path d="M6 22l3-10 5 5 4-8 4 8 5-5 3 10z" fill="rgba(184,148,62,.1)"/><path d="M6 22h20"/></svg>`,
+sheep:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><ellipse cx="16" cy="18" rx="8" ry="6" fill="rgba(184,148,62,.06)"/><circle cx="16" cy="12" r="4"/><circle cx="14" cy="11" r=".8" fill="#6B2D3E"/><circle cx="18" cy="11" r=".8" fill="#6B2D3E"/></svg>`,
+lamp:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M12 20h8l2 6H10z" fill="rgba(184,148,62,.06)"/><path d="M12 20c0-4-3-6-3-10a7 7 0 0114 0c0 4-3 6-3 10"/></svg>`,
+vine:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M16 4v24"/><path d="M16 10c4 0 6 2 6 4s-2 3-4 2" stroke="#B8943E"/><path d="M16 16c-4 0-6 2-6 4s2 3 4 2" stroke="#B8943E"/></svg>`,
+well:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><ellipse cx="16" cy="20" rx="8" ry="4" fill="rgba(184,148,62,.06)"/><ellipse cx="16" cy="20" rx="8" ry="4"/><path d="M12 20V8M20 20V8M12 8h8" stroke="#B8943E"/></svg>`,
+baby:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M10 20h12c0 4-3 8-6 8s-6-4-6-8z" fill="rgba(184,148,62,.06)"/><circle cx="16" cy="14" r="5"/><circle cx="14" cy="13" r=".8" fill="#6B2D3E"/><circle cx="18" cy="13" r=".8" fill="#6B2D3E"/></svg>`,
+bread:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><ellipse cx="16" cy="18" rx="10" ry="6" fill="rgba(184,148,62,.08)"/><ellipse cx="16" cy="18" rx="10" ry="6"/></svg>`,
+cup:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M10 8h12v10c0 4-3 6-6 6s-6-2-6-6z" fill="rgba(184,148,62,.08)"/><path d="M10 8h12v10c0 4-3 6-6 6s-6-2-6-6z"/><path d="M22 12c2 0 4 1 4 3s-2 3-4 3" stroke="#B8943E"/></svg>`,
+gate:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.3" stroke-linecap="round"><path d="M6 28V12a10 10 0 0120 0v16" fill="rgba(184,148,62,.06)"/><path d="M6 28V12a10 10 0 0120 0v16"/><path d="M13 28v-8h6v8"/></svg>`,
+eye:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M4 16s5-8 12-8 12 8 12 8-5 8-12 8-12-8-12-8z"/><circle cx="16" cy="16" r="4" fill="rgba(184,148,62,.1)"/><circle cx="16" cy="16" r="2" fill="#B8943E"/></svg>`,
+ladder:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.3" stroke-linecap="round" opacity=".7"><path d="M12 28L18 4M20 28L26 4"/><path d="M13 24h8M15 16h8M17 8h8" opacity=".5"/></svg>`,
+wall:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><rect x="4" y="12" width="24" height="16" rx="1" fill="rgba(184,148,62,.06)"/><path d="M4 12h24M4 18h24M4 24h24"/></svg>`,
+harp:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M10 6c0 8-2 14-2 20h4c0-6 2-12 6-16"/><path d="M18 10c2 4 4 10 4 16h-4" stroke="#B8943E"/></svg>`,
+coat:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M12 6h8l2 20H10z" fill="rgba(184,148,62,.06)"/><path d="M12 6h8l2 20H10z"/></svg>`,
+chariot:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M8 20h14l2-6H10z" fill="rgba(184,148,62,.06)"/><circle cx="10" cy="24" r="3"/><circle cx="22" cy="24" r="3"/></svg>`,
+staff:`<svg viewBox="0 0 32 32" fill="none" stroke="#6B2D3E" stroke-width="1.3" stroke-linecap="round"><path d="M14 28V10"/><path d="M14 10c0-3 3-5 5-5s3 2 3 4-2 3-4 3" stroke="#B8943E"/></svg>`,
+trophy:`<svg viewBox="0 0 32 32" fill="none" stroke="#B8943E" stroke-width="1.3" stroke-linecap="round"><path d="M10 6h12v8c0 4-3 6-6 6s-6-2-6-6z" fill="rgba(184,148,62,.1)"/><path d="M10 6h12v8c0 4-3 6-6 6s-6-2-6-6z"/><path d="M10 10c-2 0-4 1-4 3s2 3 4 3M22 10c2 0 4 1 4 3s-2 3-4 3"/><path d="M14 20v3h4v-3M12 23h8"/></svg>`
 };
-
-const checkSvg=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D9E5C" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>`;
+const chkSvg=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3D9E5C" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>`;
 
 // ===== DATA =====
-const BK={old:[
-{n:"Genesis",c:50},{n:"Exodus",c:40},{n:"Leviticus",c:27},{n:"Numbers",c:36},{n:"Deuteronomy",c:34},
-{n:"Joshua",c:24},{n:"Judges",c:21},{n:"Ruth",c:4},{n:"1 Samuel",c:31},{n:"2 Samuel",c:24},
-{n:"1 Kings",c:22},{n:"2 Kings",c:25},{n:"1 Chronicles",c:29},{n:"2 Chronicles",c:36},{n:"Ezra",c:10},
-{n:"Nehemiah",c:13},{n:"Esther",c:10},{n:"Job",c:42},{n:"Psalms",c:150},{n:"Proverbs",c:31},
-{n:"Ecclesiastes",c:12},{n:"Song of Solomon",c:8},{n:"Isaiah",c:66},{n:"Jeremiah",c:52},
-{n:"Lamentations",c:5},{n:"Ezekiel",c:48},{n:"Daniel",c:12},{n:"Hosea",c:14},{n:"Joel",c:3},
-{n:"Amos",c:9},{n:"Obadiah",c:1},{n:"Jonah",c:4},{n:"Micah",c:7},{n:"Nahum",c:3},{n:"Habakkuk",c:3},
-{n:"Zephaniah",c:3},{n:"Haggai",c:2},{n:"Zechariah",c:14},{n:"Malachi",c:4}
-],new:[
-{n:"Matthew",c:28},{n:"Mark",c:16},{n:"Luke",c:24},{n:"John",c:21},{n:"Acts",c:28},
-{n:"Romans",c:16},{n:"1 Corinthians",c:16},{n:"2 Corinthians",c:13},{n:"Galatians",c:6},
-{n:"Ephesians",c:6},{n:"Philippians",c:4},{n:"Colossians",c:4},{n:"1 Thessalonians",c:5},
-{n:"2 Thessalonians",c:3},{n:"1 Timothy",c:6},{n:"2 Timothy",c:4},{n:"Titus",c:3},{n:"Philemon",c:1},
-{n:"Hebrews",c:13},{n:"James",c:5},{n:"1 Peter",c:5},{n:"2 Peter",c:3},{n:"1 John",c:5},
-{n:"2 John",c:1},{n:"3 John",c:1},{n:"Jude",c:1},{n:"Revelation",c:22}
-]};
+const BK={old:[{n:"Genesis",c:50},{n:"Exodus",c:40},{n:"Leviticus",c:27},{n:"Numbers",c:36},{n:"Deuteronomy",c:34},{n:"Joshua",c:24},{n:"Judges",c:21},{n:"Ruth",c:4},{n:"1 Samuel",c:31},{n:"2 Samuel",c:24},{n:"1 Kings",c:22},{n:"2 Kings",c:25},{n:"1 Chronicles",c:29},{n:"2 Chronicles",c:36},{n:"Ezra",c:10},{n:"Nehemiah",c:13},{n:"Esther",c:10},{n:"Job",c:42},{n:"Psalms",c:150},{n:"Proverbs",c:31},{n:"Ecclesiastes",c:12},{n:"Song of Solomon",c:8},{n:"Isaiah",c:66},{n:"Jeremiah",c:52},{n:"Lamentations",c:5},{n:"Ezekiel",c:48},{n:"Daniel",c:12},{n:"Hosea",c:14},{n:"Joel",c:3},{n:"Amos",c:9},{n:"Obadiah",c:1},{n:"Jonah",c:4},{n:"Micah",c:7},{n:"Nahum",c:3},{n:"Habakkuk",c:3},{n:"Zephaniah",c:3},{n:"Haggai",c:2},{n:"Zechariah",c:14},{n:"Malachi",c:4}],new:[{n:"Matthew",c:28},{n:"Mark",c:16},{n:"Luke",c:24},{n:"John",c:21},{n:"Acts",c:28},{n:"Romans",c:16},{n:"1 Corinthians",c:16},{n:"2 Corinthians",c:13},{n:"Galatians",c:6},{n:"Ephesians",c:6},{n:"Philippians",c:4},{n:"Colossians",c:4},{n:"1 Thessalonians",c:5},{n:"2 Thessalonians",c:3},{n:"1 Timothy",c:6},{n:"2 Timothy",c:4},{n:"Titus",c:3},{n:"Philemon",c:1},{n:"Hebrews",c:13},{n:"James",c:5},{n:"1 Peter",c:5},{n:"2 Peter",c:3},{n:"1 John",c:5},{n:"2 John",c:1},{n:"3 John",c:1},{n:"Jude",c:1},{n:"Revelation",c:22}]};
+const AB=[...BK.old,...BK.new];
 
 const ST=[
-// ---- OLD TESTAMENT: BEGINNINGS ----
-{ico:"creation",t:"The Creation",r:"Genesis 1–2",b:"Genesis",ch:1,d:"In the beginning God created the heaven and the earth, forming light, the seas, the land, every living creature, and man in His own image.",cat:"Beginnings"},
-{ico:"fall",t:"The Fall of Man",r:"Genesis 3",b:"Genesis",ch:3,d:"The serpent beguiles Eve; Adam and Eve eat the forbidden fruit, bringing sin and death into the world. God promises a redeemer.",cat:"Beginnings"},
-{ico:"lightning",t:"Cain and Abel",r:"Genesis 4",b:"Genesis",ch:4,d:"Adam's sons bring offerings to God. Abel's is accepted, Cain's is not. In jealousy, Cain rises up and slays his brother.",cat:"Beginnings"},
-{ico:"ark",t:"Noah's Ark & the Flood",r:"Genesis 6–9",b:"Genesis",ch:6,d:"Wickedness fills the earth. God commands righteous Noah to build an ark. The flood destroys all flesh, but Noah's family and the animals are preserved.",cat:"Beginnings"},
-{ico:"tower",t:"The Tower of Babel",r:"Genesis 11",b:"Genesis",ch:11,d:"After the flood, men build a great tower to make a name for themselves. God confounds their language and scatters them abroad.",cat:"Beginnings"},
-
-// ---- OLD TESTAMENT: THE PATRIARCHS ----
-{ico:"abraham",t:"The Call of Abraham",r:"Genesis 12–15",b:"Genesis",ch:12,d:"God calls Abram out of Ur, promising to make of him a great nation. He believes God, and it is counted to him for righteousness.",cat:"Patriarchs"},
-{ico:"eye",t:"Sodom and Gomorrah",r:"Genesis 18–19",b:"Genesis",ch:18,d:"Abraham pleads for the righteous in Sodom. God rains fire and brimstone upon the wicked cities, but delivers Lot.",cat:"Patriarchs"},
-{ico:"baby",t:"The Sacrifice of Isaac",r:"Genesis 22",b:"Genesis",ch:22,d:"God tests Abraham, commanding him to offer Isaac. Abraham obeys in faith, and God provides a ram in Isaac's stead.",cat:"Patriarchs"},
-{ico:"ladder",t:"Jacob's Ladder",r:"Genesis 28",b:"Genesis",ch:28,d:"Jacob sleeps and dreams of a ladder reaching to heaven with angels ascending and descending. God renews His covenant.",cat:"Patriarchs"},
-{ico:"coat",t:"Joseph Sold into Egypt",r:"Genesis 37",b:"Genesis",ch:37,d:"Jacob's beloved son Joseph is envied by his brothers, who sell him to merchants. His coat of many colours is dipped in blood.",cat:"Patriarchs"},
-{ico:"crown",t:"Joseph Rules Egypt",r:"Genesis 41",b:"Genesis",ch:41,d:"Joseph interprets Pharaoh's dreams of famine. He is raised from prison to become ruler over all the land of Egypt.",cat:"Patriarchs"},
-
-// ---- OLD TESTAMENT: EXODUS & LAW ----
-{ico:"baby",t:"Moses in the Bulrushes",r:"Exodus 2",b:"Exodus",ch:2,d:"To save her son from Pharaoh's decree, Moses' mother places him in a basket among the reeds. Pharaoh's daughter finds and raises him.",cat:"Exodus"},
-{ico:"burning",t:"The Burning Bush",r:"Exodus 3",b:"Exodus",ch:3,d:"God speaks to Moses from a bush that burns with fire but is not consumed, and calls him to deliver Israel from bondage.",cat:"Exodus"},
-{ico:"staff",t:"The Ten Plagues",r:"Exodus 7–12",b:"Exodus",ch:7,d:"God sends ten plagues upon Egypt — blood, frogs, lice, flies, pestilence, boils, hail, locusts, darkness, and the death of the firstborn.",cat:"Exodus"},
-{ico:"bread",t:"The First Passover",r:"Exodus 12",b:"Exodus",ch:12,d:"Israel marks their doorposts with the blood of a lamb. The LORD passes over them, sparing their firstborn while smiting Egypt's.",cat:"Exodus"},
-{ico:"redsea",t:"Crossing the Red Sea",r:"Exodus 14",b:"Exodus",ch:14,d:"God divides the waters of the Red Sea. Israel walks through on dry ground; Pharaoh's army is drowned when the waters return.",cat:"Exodus"},
-{ico:"bread",t:"Manna from Heaven",r:"Exodus 16",b:"Exodus",ch:16,d:"In the wilderness Israel hungers. God provides bread from heaven every morning — manna — and quail in the evening.",cat:"Exodus"},
-{ico:"tablets",t:"The Ten Commandments",r:"Exodus 20",b:"Exodus",ch:20,d:"At Mount Sinai, God speaks the Ten Commandments to Israel: the moral law written on tablets of stone by the finger of God.",cat:"Exodus"},
-
-// ---- OLD TESTAMENT: CONQUEST & KINGDOM ----
-{ico:"wall",t:"The Walls of Jericho",r:"Joshua 6",b:"Joshua",ch:6,d:"Israel marches around Jericho for seven days. On the seventh day they shout, and the walls fall flat. The city is taken.",cat:"Kingdom"},
-{ico:"sling",t:"David and Goliath",r:"1 Samuel 17",b:"1 Samuel",ch:17,d:"The boy David faces the giant Goliath with a sling and five stones. He slays the Philistine champion in the name of the LORD.",cat:"Kingdom"},
-{ico:"harp",t:"David the King",r:"2 Samuel 5",b:"2 Samuel",ch:5,d:"David is anointed king over all Israel and takes Jerusalem as his city. He is called a man after God's own heart.",cat:"Kingdom"},
-{ico:"scroll",t:"Solomon's Wisdom",r:"1 Kings 3",b:"1 Kings",ch:3,d:"God appears to Solomon in a dream and offers him anything. Solomon asks for wisdom, and God grants him understanding above all men.",cat:"Kingdom"},
-{ico:"chariot",t:"Elijah and the Prophets of Baal",r:"1 Kings 18",b:"1 Kings",ch:18,d:"On Mount Carmel, Elijah challenges 450 prophets of Baal. The fire of the LORD falls and consumes the sacrifice. Israel turns back to God.",cat:"Kingdom"},
-{ico:"chariot",t:"Elijah Taken to Heaven",r:"2 Kings 2",b:"2 Kings",ch:2,d:"A chariot of fire and horses of fire appear. Elijah goes up by a whirlwind into heaven. His mantle falls upon Elisha.",cat:"Kingdom"},
-
-// ---- OLD TESTAMENT: EXILE & WISDOM ----
-{ico:"lion",t:"Daniel in the Lions' Den",r:"Daniel 6",b:"Daniel",ch:6,d:"Daniel prays to God despite the king's decree. He is cast into the den of lions, but God sends His angel and shuts their mouths.",cat:"Exile"},
-{ico:"burning",t:"The Fiery Furnace",r:"Daniel 3",b:"Daniel",ch:3,d:"Shadrach, Meshach, and Abednego refuse to worship the golden image. They are cast into a furnace, but a fourth figure walks with them unharmed.",cat:"Exile"},
-{ico:"whale",t:"Jonah and the Great Fish",r:"Jonah 1–2",b:"Jonah",ch:1,d:"Jonah flees from God's command to preach to Nineveh. A great fish swallows him for three days. He repents and is delivered.",cat:"Exile"},
-{ico:"scroll",t:"Esther Saves Her People",r:"Esther 4–7",b:"Esther",ch:4,d:"Queen Esther risks her life to appear before the king. She exposes Haman's plot and saves the Jewish people from destruction.",cat:"Exile"},
-{ico:"staff",t:"The Patience of Job",r:"Job 1–2",b:"Job",ch:1,d:"Satan afflicts righteous Job with suffering. Job loses everything but refuses to curse God. In the end, the LORD restores him doubly.",cat:"Exile"},
-{ico:"sheep",t:"The Lord is My Shepherd",r:"Psalm 23",b:"Psalms",ch:23,d:"David writes the beloved psalm of trust: 'The LORD is my shepherd; I shall not want. He leadeth me beside the still waters.'",cat:"Exile"},
-{ico:"lamp",t:"A Lamp unto My Feet",r:"Psalm 119",b:"Psalms",ch:119,d:"The longest chapter in the Bible — a meditation on the beauty and power of God's Word. 'Thy word is a lamp unto my feet.'",cat:"Exile"},
-
-// ---- NEW TESTAMENT: THE GOSPEL ----
-{ico:"manger",t:"The Birth of Jesus",r:"Luke 2",b:"Luke",ch:2,d:"Jesus is born in Bethlehem, wrapped in swaddling clothes, and laid in a manger. Angels appear to shepherds announcing great joy.",cat:"Gospel"},
-{ico:"abraham",t:"The Wise Men",r:"Matthew 2",b:"Matthew",ch:2,d:"Wise men from the east follow a star to worship the newborn King. They bring gifts of gold, frankincense, and myrrh.",cat:"Gospel"},
-{ico:"waves",t:"The Baptism of Jesus",r:"Matthew 3",b:"Matthew",ch:3,d:"John baptizes Jesus in the river Jordan. The heavens open, the Spirit descends like a dove, and God's voice declares: 'This is my beloved Son.'",cat:"Gospel"},
-{ico:"burning",t:"Temptation in the Wilderness",r:"Matthew 4",b:"Matthew",ch:4,d:"The devil tempts Jesus forty days in the wilderness. Jesus resists every temptation with Scripture: 'It is written…'",cat:"Gospel"},
-{ico:"mountain",t:"The Sermon on the Mount",r:"Matthew 5–7",b:"Matthew",ch:5,d:"Jesus teaches the Beatitudes, the Lord's Prayer, and the golden rule. 'Blessed are the meek: for they shall inherit the earth.'",cat:"Gospel"},
-{ico:"well",t:"The Woman at the Well",r:"John 4",b:"John",ch:4,d:"Jesus speaks with a Samaritan woman at Jacob's well, offering her living water that springs up into everlasting life.",cat:"Gospel"},
-{ico:"fish",t:"Jesus Feeds the Five Thousand",r:"John 6",b:"John",ch:6,d:"With five loaves and two fishes, Jesus feeds a multitude. Twelve baskets of fragments remain. He is the bread of life.",cat:"Gospel"},
-{ico:"waves",t:"Jesus Walks on Water",r:"Matthew 14",b:"Matthew",ch:14,d:"In the fourth watch of the night, Jesus walks upon the sea. Peter steps out in faith but begins to sink. Jesus catches him.",cat:"Gospel"},
-{ico:"eye",t:"Jesus Heals the Blind Man",r:"John 9",b:"John",ch:9,d:"Jesus anoints a man's eyes with clay and sends him to wash. He receives his sight. 'One thing I know, that, whereas I was blind, now I see.'",cat:"Gospel"},
-{ico:"tomb",t:"The Raising of Lazarus",r:"John 11",b:"John",ch:11,d:"Lazarus has been dead four days. Jesus weeps, then cries out 'Lazarus, come forth.' The dead man walks out, bound in graveclothes.",cat:"Gospel"},
-
-// ---- NEW TESTAMENT: PARABLES ----
-{ico:"hand",t:"The Good Samaritan",r:"Luke 10",b:"Luke",ch:10,d:"A man is robbed and left half dead. A priest and Levite pass by, but a Samaritan shows mercy. 'Go, and do thou likewise.'",cat:"Parables"},
-{ico:"path",t:"The Prodigal Son",r:"Luke 15",b:"Luke",ch:15,d:"A son squanders his inheritance in riotous living, then returns in humility. His father runs to meet him with compassion and celebration.",cat:"Parables"},
-{ico:"sheep",t:"The Lost Sheep",r:"Luke 15:1–7",b:"Luke",ch:15,d:"A shepherd leaves ninety and nine sheep to seek the one that is lost. When he finds it, he lays it upon his shoulders rejoicing.",cat:"Parables"},
-{ico:"lamp",t:"The Ten Virgins",r:"Matthew 25:1–13",b:"Matthew",ch:25,d:"Five wise virgins keep oil in their lamps and enter the marriage feast. Five foolish ones are shut out. 'Watch therefore.'",cat:"Parables"},
-{ico:"vine",t:"The Vine and the Branches",r:"John 15",b:"John",ch:15,d:"Jesus says 'I am the vine, ye are the branches.' Those who abide in Him bear much fruit; apart from Him they can do nothing.",cat:"Parables"},
-
-// ---- NEW TESTAMENT: PASSION & RESURRECTION ----
-{ico:"bread",t:"The Last Supper",r:"Luke 22",b:"Luke",ch:22,d:"Jesus breaks bread with His disciples: 'This is my body which is given for you.' He takes the cup: 'This is my blood of the new testament.'",cat:"Passion"},
-{ico:"cup",t:"Gethsemane",r:"Matthew 26",b:"Matthew",ch:26,d:"Jesus prays in agony in the garden: 'O my Father, if it be possible, let this cup pass from me: nevertheless not as I will, but as thou wilt.'",cat:"Passion"},
-{ico:"cross",t:"The Crucifixion",r:"John 19",b:"John",ch:19,d:"Jesus is scourged, crowned with thorns, and crucified at Calvary. He cries out 'It is finished' and gives up the ghost.",cat:"Passion"},
-{ico:"tomb",t:"The Resurrection",r:"John 20",b:"John",ch:20,d:"On the first day of the week, the tomb is empty. Jesus appears to Mary Magdalene, then to His disciples. 'He is risen.'",cat:"Passion"},
-{ico:"path",t:"The Road to Emmaus",r:"Luke 24",b:"Luke",ch:24,d:"Two disciples walk to Emmaus, and a stranger opens the Scriptures to them. When He breaks bread, their eyes are opened — it is Jesus.",cat:"Passion"},
-{ico:"mountain",t:"The Great Commission",r:"Matthew 28",b:"Matthew",ch:28,d:"The risen Christ commands: 'Go ye therefore, and teach all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Ghost.'",cat:"Passion"},
-
-// ---- NEW TESTAMENT: THE EARLY CHURCH ----
-{ico:"dove",t:"The Day of Pentecost",r:"Acts 2",b:"Acts",ch:2,d:"The Holy Spirit descends with a rushing wind and tongues of fire. The apostles speak in other tongues and three thousand souls are saved.",cat:"Church"},
-{ico:"lightning",t:"The Conversion of Paul",r:"Acts 9",b:"Acts",ch:9,d:"Saul, a persecutor of Christians, is struck by a great light on the road to Damascus. He hears Christ's voice and becomes the apostle Paul.",cat:"Church"},
-{ico:"scroll",t:"Paul's Letter to the Romans",r:"Romans 8",b:"Romans",ch:8,d:"Paul writes of life in the Spirit: 'For I am persuaded, that neither death, nor life… shall be able to separate us from the love of God.'",cat:"Church"},
-{ico:"gate",t:"The New Heaven and New Earth",r:"Revelation 21–22",b:"Revelation",ch:21,d:"John sees the holy city, new Jerusalem, descending from God. 'God shall wipe away all tears from their eyes; and there shall be no more death.'",cat:"Church"}
+{i:"creation",t:"The Creation",r:"Genesis 1–2",b:"Genesis",ch:1,d:"God creates the heavens and the earth in six days.",c:"Beginnings"},
+{i:"fall",t:"The Fall of Man",r:"Genesis 3",b:"Genesis",ch:3,d:"Adam and Eve eat the forbidden fruit.",c:"Beginnings"},
+{i:"ark",t:"Noah's Ark",r:"Genesis 6–9",b:"Genesis",ch:6,d:"God saves Noah's family through the flood.",c:"Beginnings"},
+{i:"tower",t:"Tower of Babel",r:"Genesis 11",b:"Genesis",ch:11,d:"God confounds mankind's language.",c:"Beginnings"},
+{i:"abraham",t:"Call of Abraham",r:"Genesis 12",b:"Genesis",ch:12,d:"God promises Abraham a great nation.",c:"Patriarchs"},
+{i:"baby",t:"Sacrifice of Isaac",r:"Genesis 22",b:"Genesis",ch:22,d:"God tests Abraham's faith.",c:"Patriarchs"},
+{i:"ladder",t:"Jacob's Ladder",r:"Genesis 28",b:"Genesis",ch:28,d:"Jacob dreams of angels ascending to heaven.",c:"Patriarchs"},
+{i:"coat",t:"Joseph Sold into Egypt",r:"Genesis 37",b:"Genesis",ch:37,d:"Joseph's brothers sell him to merchants.",c:"Patriarchs"},
+{i:"crown",t:"Joseph Rules Egypt",r:"Genesis 41",b:"Genesis",ch:41,d:"From prison to ruler over all Egypt.",c:"Patriarchs"},
+{i:"burning",t:"The Burning Bush",r:"Exodus 3",b:"Exodus",ch:3,d:"God speaks from an unconsumed flame.",c:"Exodus"},
+{i:"staff",t:"The Ten Plagues",r:"Exodus 7–12",b:"Exodus",ch:7,d:"God sends plagues upon Egypt.",c:"Exodus"},
+{i:"redsea",t:"Crossing the Red Sea",r:"Exodus 14",b:"Exodus",ch:14,d:"God parts the waters for Israel.",c:"Exodus"},
+{i:"tablets",t:"The Ten Commandments",r:"Exodus 20",b:"Exodus",ch:20,d:"God's law written on stone.",c:"Exodus"},
+{i:"wall",t:"Walls of Jericho",r:"Joshua 6",b:"Joshua",ch:6,d:"The walls fall at Israel's shout.",c:"Kingdom"},
+{i:"sling",t:"David and Goliath",r:"1 Samuel 17",b:"1 Samuel",ch:17,d:"A boy defeats a giant with faith.",c:"Kingdom"},
+{i:"harp",t:"David the King",r:"2 Samuel 5",b:"2 Samuel",ch:5,d:"David is anointed over all Israel.",c:"Kingdom"},
+{i:"scroll",t:"Solomon's Wisdom",r:"1 Kings 3",b:"1 Kings",ch:3,d:"God grants Solomon unmatched wisdom.",c:"Kingdom"},
+{i:"chariot",t:"Elijah vs Baal",r:"1 Kings 18",b:"1 Kings",ch:18,d:"Fire falls from heaven.",c:"Kingdom"},
+{i:"lion",t:"Daniel and the Lions",r:"Daniel 6",b:"Daniel",ch:6,d:"God shuts the lions' mouths.",c:"Exile"},
+{i:"whale",t:"Jonah and the Whale",r:"Jonah 1–2",b:"Jonah",ch:1,d:"Swallowed by a great fish.",c:"Exile"},
+{i:"sheep",t:"The Lord is My Shepherd",r:"Psalm 23",b:"Psalms",ch:23,d:"David's psalm of trust.",c:"Exile"},
+{i:"manger",t:"Birth of Jesus",r:"Luke 2",b:"Luke",ch:2,d:"Jesus born in Bethlehem.",c:"Gospel"},
+{i:"mountain",t:"Sermon on the Mount",r:"Matthew 5–7",b:"Matthew",ch:5,d:"The Beatitudes and Lord's Prayer.",c:"Gospel"},
+{i:"well",t:"Woman at the Well",r:"John 4",b:"John",ch:4,d:"Jesus offers living water.",c:"Gospel"},
+{i:"fish",t:"Feeding the 5,000",r:"John 6",b:"John",ch:6,d:"Five loaves, two fishes, a multitude fed.",c:"Gospel"},
+{i:"waves",t:"Walking on Water",r:"Matthew 14",b:"Matthew",ch:14,d:"Jesus walks on the sea.",c:"Gospel"},
+{i:"eye",t:"Healing the Blind",r:"John 9",b:"John",ch:9,d:"A man born blind receives sight.",c:"Gospel"},
+{i:"tomb",t:"Raising of Lazarus",r:"John 11",b:"John",ch:11,d:"Lazarus raised after four days.",c:"Gospel"},
+{i:"hand",t:"Good Samaritan",r:"Luke 10",b:"Luke",ch:10,d:"A parable about mercy.",c:"Parables"},
+{i:"path",t:"The Prodigal Son",r:"Luke 15",b:"Luke",ch:15,d:"A lost son returns home.",c:"Parables"},
+{i:"vine",t:"Vine and Branches",r:"John 15",b:"John",ch:15,d:"Abide in Christ, bear fruit.",c:"Parables"},
+{i:"bread",t:"The Last Supper",r:"Luke 22",b:"Luke",ch:22,d:"Jesus breaks bread with disciples.",c:"Passion"},
+{i:"cup",t:"Gethsemane",r:"Matthew 26",b:"Matthew",ch:26,d:"Jesus prays in agony.",c:"Passion"},
+{i:"cross",t:"The Crucifixion",r:"John 19",b:"John",ch:19,d:"Jesus crucified at Calvary.",c:"Passion"},
+{i:"tomb",t:"The Resurrection",r:"John 20",b:"John",ch:20,d:"He is risen.",c:"Passion"},
+{i:"mountain",t:"Great Commission",r:"Matthew 28",b:"Matthew",ch:28,d:"Go and teach all nations.",c:"Passion"},
+{i:"dove",t:"Day of Pentecost",r:"Acts 2",b:"Acts",ch:2,d:"The Spirit descends with fire.",c:"Church"},
+{i:"lightning",t:"Paul's Conversion",r:"Acts 9",b:"Acts",ch:9,d:"Saul meets Christ on the road.",c:"Church"},
+{i:"gate",t:"New Heaven & Earth",r:"Revelation 21",b:"Revelation",ch:21,d:"The holy city descends.",c:"Church"}
 ];
-
-const categories=["All","Beginnings","Patriarchs","Exodus","Kingdom","Exile","Gospel","Parables","Passion","Church"];
+const CATS=["All","Beginnings","Patriarchs","Exodus","Kingdom","Exile","Gospel","Parables","Passion","Church"];
 
 const QZ=[
-{q:"Who built the ark at God's command?",o:["Moses","Noah","Abraham","David"],a:1,v:"Genesis 6:14"},
-{q:"In how many days did God create the heaven and the earth?",o:["5","7","6","10"],a:2,v:"Genesis 2:2"},
-{q:"What did God create on the first day?",o:["Animals","The sea","Light","Trees"],a:2,v:"Genesis 1:3"},
-{q:"Who was swallowed by a great fish?",o:["Jonah","Daniel","Paul","Peter"],a:0,v:"Jonah 1:17"},
-{q:"How many commandments did God give to Moses?",o:["5","7","12","10"],a:3,v:"Exodus 34:28"},
-{q:"Who slew the giant Goliath?",o:["Saul","Jonathan","David","Samuel"],a:2,v:"1 Samuel 17:50"},
-{q:"In what city was Jesus born?",o:["Nazareth","Jerusalem","Bethlehem","Galilee"],a:2,v:"Luke 2:4-7"},
-{q:"How many disciples did Jesus choose?",o:["10","7","12","14"],a:2,v:"Matthew 10:1"},
-{q:"Who denied knowing Jesus three times?",o:["John","Peter","James","Thomas"],a:1,v:"Luke 22:61"},
-{q:"What is the last book of the Bible?",o:["Jude","Acts","Malachi","Revelation"],a:3,v:"Revelation 22:21"},
-{q:"Who was cast into the lions' den?",o:["David","Daniel","Elijah","Jonah"],a:1,v:"Daniel 6:16"},
-{q:"At the wedding in Cana, Jesus turned water into what?",o:["Milk","Oil","Wine","Honey"],a:2,v:"John 2:9"},
-{q:"Who led the Israelites out of Egypt?",o:["Joshua","Aaron","Moses","Abraham"],a:2,v:"Exodus 3:10"},
-{q:"How many loaves were used to feed the five thousand?",o:["3","7","5","2"],a:2,v:"John 6:9"},
-{q:"Who was the first man God created?",o:["Noah","Moses","Abraham","Adam"],a:3,v:"Genesis 2:7"},
-{q:"By what name was the apostle Paul first known?",o:["Simon","Saul","Stephen","Silas"],a:1,v:"Acts 13:9"},
-{q:"Which sea did God part for Israel to cross?",o:["Dead Sea","Galilee","Red Sea","Mediterranean"],a:2,v:"Exodus 14:21"},
-{q:"Who baptized Jesus in the river Jordan?",o:["Peter","James","John the Baptist","Andrew"],a:2,v:"Matthew 3:13"},
-{q:"In what garden did Jesus pray before His arrest?",o:["Eden","Gethsemane","Babylon","Sharon"],a:1,v:"Matthew 26:36"},
-{q:"How many days was Jesus in the tomb?",o:["1","2","3","7"],a:2,v:"Matthew 12:40"},
-{q:"Who sold his birthright for a mess of pottage?",o:["Jacob","Esau","Reuben","Joseph"],a:1,v:"Genesis 25:33"},
-{q:"What was the first plague God sent upon Egypt?",o:["Frogs","Darkness","Water to blood","Locusts"],a:2,v:"Exodus 7:20"},
-{q:"Who interpreted Pharaoh's dream of seven fat and lean cattle?",o:["Moses","Daniel","Joseph","Aaron"],a:2,v:"Genesis 41:25"},
-{q:"What woman said 'Whither thou goest, I will go'?",o:["Esther","Ruth","Mary","Sarah"],a:1,v:"Ruth 1:16"},
-{q:"How many days and nights did it rain during the flood?",o:["7","30","40","100"],a:2,v:"Genesis 7:12"},
-{q:"Who was Moses' brother?",o:["Joshua","Caleb","Aaron","Levi"],a:2,v:"Exodus 4:14"},
-{q:"What did Samson use to slay a thousand men?",o:["A sword","A spear","The jawbone of an ass","A staff"],a:2,v:"Judges 15:16"},
-{q:"Who wrote most of the Psalms?",o:["Solomon","Moses","David","Samuel"],a:2,v:"Psalm 72:20"},
-{q:"What queen came to test Solomon with hard questions?",o:["Jezebel","Esther","Queen of Sheba","Vashti"],a:2,v:"1 Kings 10:1"},
-{q:"Who said 'Am I my brother's keeper?'",o:["Abel","Cain","Seth","Esau"],a:1,v:"Genesis 4:9"},
-{q:"What was the name of the apostle who doubted the resurrection?",o:["Peter","Andrew","Thomas","Philip"],a:2,v:"John 20:25"},
-{q:"Who was raised from the dead after four days?",o:["Jairus' daughter","Lazarus","Eutychus","Tabitha"],a:1,v:"John 11:17"},
-{q:"What tree did Zacchaeus climb to see Jesus?",o:["Fig tree","Olive tree","Sycamore tree","Palm tree"],a:2,v:"Luke 19:4"},
-{q:"How many books are in the Bible?",o:["72","66","73","64"],a:1,v:"—"},
-{q:"Who was the oldest man in the Bible?",o:["Noah","Adam","Enoch","Methuselah"],a:3,v:"Genesis 5:27"},
-{q:"What river did Israel cross to enter the Promised Land?",o:["Nile","Euphrates","Jordan","Tigris"],a:2,v:"Joshua 3:17"},
-{q:"Who killed Abel?",o:["Lamech","Seth","Cain","Enoch"],a:2,v:"Genesis 4:8"},
-{q:"On what mountain did Moses receive the law?",o:["Carmel","Sinai","Ararat","Zion"],a:1,v:"Exodus 19:20"},
-{q:"Who said 'I am the way, the truth, and the life'?",o:["Paul","Peter","Moses","Jesus"],a:3,v:"John 14:6"},
-{q:"Where was Paul when he wrote the letter to the Philippians?",o:["Athens","Rome","Jerusalem","In prison"],a:3,v:"Philippians 1:13"}
+{q:"Who built the ark?",o:["Moses","Noah","Abraham","David"],a:1,v:"Gen 6:14",tp:"mc"},
+{q:"How many days of creation?",o:["5","7","6","10"],a:2,v:"Gen 2:2",tp:"mc"},
+{q:"Who was swallowed by a fish?",o:["Jonah","Daniel","Paul","Peter"],a:0,v:"Jonah 1:17",tp:"mc"},
+{q:"Who slew Goliath?",o:["Saul","Jonathan","David","Samuel"],a:2,v:"1 Sam 17:50",tp:"mc"},
+{q:"Where was Jesus born?",o:["Nazareth","Jerusalem","Bethlehem","Galilee"],a:2,v:"Luke 2:4",tp:"mc"},
+{q:"Who denied Jesus three times?",o:["John","Peter","James","Thomas"],a:1,v:"Luke 22:61",tp:"mc"},
+{q:"Last book of the Bible?",o:["Jude","Acts","Malachi","Revelation"],a:3,v:"Rev 22:21",tp:"mc"},
+{q:"Who was cast to the lions?",o:["David","Daniel","Elijah","Jonah"],a:1,v:"Dan 6:16",tp:"mc"},
+{q:"Who led Israel from Egypt?",o:["Joshua","Aaron","Moses","Abraham"],a:2,v:"Exod 3:10",tp:"mc"},
+{q:"First man God created?",o:["Noah","Moses","Abraham","Adam"],a:3,v:"Gen 2:7",tp:"mc"},
+{q:"Who baptized Jesus?",o:["Peter","James","John the Baptist","Andrew"],a:2,v:"Matt 3:13",tp:"mc"},
+{q:"Oldest man in the Bible?",o:["Noah","Adam","Enoch","Methuselah"],a:3,v:"Gen 5:27",tp:"mc"},
+{q:'"Am I my brother\'s keeper?"',o:["Cain","Abel","Esau","Jacob"],a:0,v:"Gen 4:9",tp:"who"},
+{q:'"The LORD is my shepherd."',o:["Solomon","David","Moses","Isaiah"],a:1,v:"Ps 23:1",tp:"who"},
+{q:'"I am the resurrection and the life."',o:["Peter","Jesus","Paul","John"],a:1,v:"John 11:25",tp:"who"},
+{q:'"It is finished."',o:["Jesus","Stephen","Paul","Peter"],a:0,v:"John 19:30",tp:"who"},
+{q:'"Here am I; send me."',o:["Isaiah","Moses","Samuel","Elijah"],a:0,v:"Isa 6:8",tp:"who"},
+{q:'"In the beginning God created the _____ and the earth."',o:["heaven","world","sky","sea"],a:0,v:"Gen 1:1",tp:"fill"},
+{q:'"I can do all things through _____ which strengtheneth me."',o:["God","prayer","Christ","faith"],a:2,v:"Phil 4:13",tp:"fill"},
+{q:'"Thy word is a _____ unto my feet."',o:["light","lamp","guide","star"],a:1,v:"Ps 119:105",tp:"fill"},
+{q:'"For the wages of sin is _____."',o:["sorrow","death","pain","darkness"],a:1,v:"Rom 6:23",tp:"fill"},
+{q:'"Be still, and know that I am _____."',o:["here","God","Lord","near"],a:1,v:"Ps 46:10",tp:"fill"}
 ];
 
 const DV=[
 {t:"For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",r:"John 3:16"},
-{t:"Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.",r:"Proverbs 3:5–6"},
-{t:"The LORD is my shepherd; I shall not want. He maketh me to lie down in green pastures: he leadeth me beside the still waters.",r:"Psalm 23:1–2"},
+{t:"Trust in the LORD with all thine heart; and lean not unto thine own understanding.",r:"Proverbs 3:5"},
+{t:"The LORD is my shepherd; I shall not want.",r:"Psalm 23:1"},
 {t:"I can do all things through Christ which strengtheneth me.",r:"Philippians 4:13"},
-{t:"But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.",r:"Isaiah 40:31"},
-{t:"The LORD is my light and my salvation; whom shall I fear? the LORD is the strength of my life; of whom shall I be afraid?",r:"Psalm 27:1"},
-{t:"And we know that all things work together for good to them that love God, to them who are the called according to his purpose.",r:"Romans 8:28"},
-{t:"Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.",r:"Joshua 1:9"},
-{t:"For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.",r:"Jeremiah 29:11"},
-{t:"The fear of the LORD is the beginning of wisdom: and the knowledge of the holy is understanding.",r:"Proverbs 9:10"},
+{t:"But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles.",r:"Isaiah 40:31"},
+{t:"The LORD is my light and my salvation; whom shall I fear?",r:"Psalm 27:1"},
+{t:"And we know that all things work together for good to them that love God.",r:"Romans 8:28"},
+{t:"Be strong and of a good courage; be not afraid: for the LORD thy God is with thee.",r:"Joshua 1:9"},
 {t:"Come unto me, all ye that labour and are heavy laden, and I will give you rest.",r:"Matthew 11:28"},
-{t:"Jesus said unto him, Thou shalt love the Lord thy God with all thy heart, and with all thy soul, and with all thy mind.",r:"Matthew 22:37"},
 {t:"Thy word is a lamp unto my feet, and a light unto my path.",r:"Psalm 119:105"},
-{t:"He hath shewed thee, O man, what is good; and what doth the LORD require of thee, but to do justly, and to love mercy, and to walk humbly with thy God?",r:"Micah 6:8"}
+{t:"Jesus said unto him, I am the way, the truth, and the life.",r:"John 14:6"},
+{t:"He hath shewed thee, O man, what is good; to do justly, love mercy, and walk humbly with thy God.",r:"Micah 6:8"},
+{t:"For I know the thoughts that I think toward you, saith the LORD, thoughts of peace.",r:"Jeremiah 29:11"},
+{t:"The fear of the LORD is the beginning of wisdom.",r:"Proverbs 9:10"}
 ];
 
-// ===== STATE =====
-let S=JSON.parse(localStorage.getItem('bibleApp4')||'null')||{xp:0,streak:0,lastDay:null,read:{},best:0};
+const PLANS=[
+{id:"creation",title:"In the Beginning",desc:"Creation to the flood in 7 days.",ico:"creation",days:[{t:"Day 1: Creation",b:"Genesis",ch:1},{t:"Day 2: Adam & Eve",b:"Genesis",ch:2},{t:"Day 3: The Fall",b:"Genesis",ch:3},{t:"Day 4: Cain & Abel",b:"Genesis",ch:4},{t:"Day 5: Noah Called",b:"Genesis",ch:6},{t:"Day 6: The Flood",b:"Genesis",ch:7},{t:"Day 7: The Covenant",b:"Genesis",ch:9}]},
+{id:"exodus",title:"Out of Egypt",desc:"Moses and Israel's journey to freedom.",ico:"redsea",days:[{t:"Day 1: Moses Born",b:"Exodus",ch:2},{t:"Day 2: Burning Bush",b:"Exodus",ch:3},{t:"Day 3: The Plagues",b:"Exodus",ch:7},{t:"Day 4: Passover",b:"Exodus",ch:12},{t:"Day 5: Red Sea",b:"Exodus",ch:14},{t:"Day 6: Manna",b:"Exodus",ch:16},{t:"Day 7: The Law",b:"Exodus",ch:20}]},
+{id:"jesus",title:"Life of Jesus",desc:"From birth to resurrection in 14 days.",ico:"cross",days:[{t:"Day 1: Birth",b:"Luke",ch:2},{t:"Day 2: Baptism",b:"Matthew",ch:3},{t:"Day 3: Temptation",b:"Matthew",ch:4},{t:"Day 4: Beatitudes",b:"Matthew",ch:5},{t:"Day 5: Lord's Prayer",b:"Matthew",ch:6},{t:"Day 6: Miracles",b:"Matthew",ch:8},{t:"Day 7: Parables",b:"Matthew",ch:13},{t:"Day 8: Feeding 5000",b:"John",ch:6},{t:"Day 9: Good Samaritan",b:"Luke",ch:10},{t:"Day 10: Lazarus",b:"John",ch:11},{t:"Day 11: Last Supper",b:"Luke",ch:22},{t:"Day 12: Gethsemane",b:"Matthew",ch:26},{t:"Day 13: Crucifixion",b:"John",ch:19},{t:"Day 14: Resurrection",b:"John",ch:20}]},
+{id:"psalms",title:"Songs of Praise",desc:"Seven beloved Psalms.",ico:"harp",days:[{t:"Day 1: The Shepherd",b:"Psalms",ch:23},{t:"Day 2: Create in Me",b:"Psalms",ch:51},{t:"Day 3: Our Refuge",b:"Psalms",ch:46},{t:"Day 4: Praise Him",b:"Psalms",ch:100},{t:"Day 5: De Profundis",b:"Psalms",ch:130},{t:"Day 6: Thy Word",b:"Psalms",ch:119},{t:"Day 7: Let Everything Praise",b:"Psalms",ch:150}]},
+{id:"proverbs",title:"Words of Wisdom",desc:"Practical wisdom from Proverbs.",ico:"lamp",days:[{t:"Day 1: Beginning of Wisdom",b:"Proverbs",ch:1},{t:"Day 2: Trust the Lord",b:"Proverbs",ch:3},{t:"Day 3: Path of Righteous",b:"Proverbs",ch:4},{t:"Day 4: Wise Woman",b:"Proverbs",ch:8},{t:"Day 5: Soft Answer",b:"Proverbs",ch:15},{t:"Day 6: Train a Child",b:"Proverbs",ch:22},{t:"Day 7: Virtuous Woman",b:"Proverbs",ch:31}]}
+];
+
+const BADGES=[
+{id:"first",n:"First Steps",d:"Read your first chapter",i:"scroll",ck:s=>Object.keys(s.read).length>=1},
+{id:"ten",n:"Devoted",d:"Read 10 chapters",i:"scroll",ck:s=>Object.keys(s.read).length>=10},
+{id:"fifty",n:"Scholar",d:"Read 50 chapters",i:"crown",ck:s=>Object.keys(s.read).length>=50},
+{id:"s3",n:"On Fire",d:"3-day streak",i:"burning",ck:s=>s.streak>=3},
+{id:"s7",n:"Faithful",d:"7-day streak",i:"burning",ck:s=>s.streak>=7},
+{id:"s30",n:"Unwavering",d:"30-day streak",i:"burning",ck:s=>s.streak>=30},
+{id:"q5",n:"Quiz Whiz",d:"Score 5+ on quiz",i:"lightning",ck:s=>s.best>=5},
+{id:"q7",n:"Perfect",d:"Score 7/7",i:"trophy",ck:s=>s.best>=7},
+{id:"gen1",n:"In the Beginning",d:"Read Genesis 1",i:"creation",ck:s=>s.read["Genesis_1"]},
+{id:"ps23",n:"The Shepherd",d:"Read Psalm 23",i:"sheep",ck:s=>s.read["Psalms_23"]},
+{id:"jn3",n:"For God So Loved",d:"Read John 3",i:"cross",ck:s=>s.read["John_3"]},
+{id:"xp100",n:"Century",d:"Earn 100 XP",i:"lightning",ck:s=>s.xp>=100},
+{id:"xp500",n:"Dedicated",d:"Earn 500 XP",i:"crown",ck:s=>s.xp>=500},
+{id:"plan1",n:"Plan Done",d:"Finish a reading plan",i:"tablets",ck:s=>(s.plansDone||0)>=1},
+{id:"ch5",n:"Challenger",d:"5 daily challenges",i:"staff",ck:s=>(s.chDone||0)>=5}
+];
+
+const AVCOLORS=['#6B2D3E','#7B5FC7','#3D9E5C','#B8943E','#4A8DBF','#D35F5F','#5FAAAA','#AA5F9E'];
+
+// ===== USER SYSTEM =====
+let currentUser=null,authMode='signup';
+let S={xp:0,streak:0,lastDay:null,read:{},best:0,planProg:{},chDone:0,lastCh:null,plansDone:0,badges:[],bookmarks:[],darkMode:false};
+
+function getUsers(){return JSON.parse(localStorage.getItem('bU7')||'{}')}
+function saveUsers(u){localStorage.setItem('bU7',JSON.stringify(u))}
+function avColor(n){let h=0;for(let i=0;i<n.length;i++)h=n.charCodeAt(i)+((h<<5)-h);return AVCOLORS[Math.abs(h)%AVCOLORS.length]}
+function initials(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)}
+
+function toggleAuth(){
+  authMode=authMode==='signup'?'login':'signup';
+  document.getElementById('authTitle').textContent=authMode==='signup'?'Create Account':'Welcome Back';
+  document.getElementById('nameField').style.display=authMode==='signup'?'':'none';
+  document.getElementById('aBtn').textContent=authMode==='signup'?'Sign Up':'Log In';
+  document.getElementById('aSwitch').innerHTML=authMode==='signup'?'Already have an account? <a onclick="toggleAuth()">Log in</a>':'Don\'t have an account? <a onclick="toggleAuth()">Sign up</a>';
+  document.getElementById('aErr').classList.remove('show');
+}
+function authSubmit(){
+  const email=document.getElementById('aEmail').value.trim().toLowerCase(),pass=document.getElementById('aPass').value,name=document.getElementById('aName').value.trim();
+  const err=document.getElementById('aErr');
+  if(!email||!pass){err.textContent='Fill in all fields.';err.classList.add('show');return}
+  if(authMode==='signup'&&!name){err.textContent='Enter your name.';err.classList.add('show');return}
+  if(pass.length<4){err.textContent='Password: 4+ characters.';err.classList.add('show');return}
+  const users=getUsers();
+  if(authMode==='signup'){
+    if(users[email]){err.textContent='Account exists.';err.classList.add('show');return}
+    users[email]={name,pass:btoa(pass),joined:new Date().toISOString(),data:{xp:0,streak:0,lastDay:null,read:{},best:0,planProg:{},chDone:0,lastCh:null,plansDone:0,badges:[],bookmarks:[],darkMode:false}};
+    saveUsers(users);loginAs(email,users[email]);
+  }else{
+    if(!users[email]){err.textContent='No account found.';err.classList.add('show');return}
+    if(atob(users[email].pass)!==pass){err.textContent='Wrong password.';err.classList.add('show');return}
+    loginAs(email,users[email]);
+  }
+}
+function loginAs(email,user){currentUser=email;localStorage.setItem('bCU7',email);S=user.data;S.bookmarks=S.bookmarks||[];S.darkMode=S.darkMode||false;document.getElementById('authOverlay').classList.add('hidden');if(S.darkMode)document.documentElement.setAttribute('data-theme','dark');updNav();init()}
+function logOut(){saveData();currentUser=null;localStorage.removeItem('bCU7');document.getElementById('authOverlay').classList.remove('hidden');document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById('aEmail').value='';document.getElementById('aPass').value='';document.getElementById('aName').value='';authMode='login';toggleAuth();toggleAuth()}
+function saveData(){if(!currentUser)return;const u=getUsers();if(u[currentUser]){u[currentUser].data=S;saveUsers(u)}}
+function save(){saveData()}
+
+function updNav(){
+  if(!currentUser)return;const u=getUsers()[currentUser];if(!u)return;
+  const a=document.getElementById('navAva');a.style.background=avColor(u.name);a.textContent=initials(u.name);
+  document.getElementById('nbS').innerHTML=`<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2c0 4-4 6-4 10a4 4 0 108 0c0-4-4-6-4-10z"/></svg> ${S.streak}`;
+  document.getElementById('nbX').innerHTML=`<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> ${S.xp}`;
+}
+
+function checkAutoLogin(){const e=localStorage.getItem('bCU7');if(e){const u=getUsers();if(u[e]){loginAs(e,u[e]);return}}document.getElementById('authOverlay').classList.remove('hidden')}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!document.getElementById('authOverlay').classList.contains('hidden'))authSubmit()});
+
+// ===== STATE HELPERS =====
+function addXP(n){S.xp+=n;save();updNav();updHome();checkBadges()}
+function checkStreak(){const td=new Date().toDateString();if(S.lastDay!==td){S.streak=S.lastDay===new Date(Date.now()-864e5).toDateString()?S.streak+1:1;S.lastDay=td;save()};updNav()}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2e3)}
+function checkBadges(){let n=false;BADGES.forEach(b=>{if(!S.badges.includes(b.id)&&b.ck(S)){S.badges.push(b.id);n=true;toast('Badge: '+b.n+'!')}});if(n){save();updNav()}}
+
+// ===== NAV =====
 let curBk=null,curCh=1,curT='old',cache={},curCat='All';
 let quiz={qs:[],ci:0,sc:0,done:false};
-function save(){localStorage.setItem('bibleApp4',JSON.stringify(S))}
-function addXP(n){S.xp+=n;save();updB()}
-function updB(){
-  document.getElementById('xpN').textContent=S.xp;
-  document.getElementById('streakN').textContent=S.streak;
-  document.getElementById('s-ch').textContent=Object.keys(S.read).length;
-  document.getElementById('s-str').textContent=S.streak;
-  document.getElementById('s-xp').textContent=S.xp;
-}
-function checkStreak(){
-  const td=new Date().toDateString();
-  if(S.lastDay!==td){const yd=new Date(Date.now()-864e5).toDateString();S.streak=S.lastDay===yd?S.streak+1:1;S.lastDay=td;save()}
-  updB();
-}
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
 
 function go(v){
   document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
-  document.getElementById('v-'+v).classList.add('active');
+  requestAnimationFrame(()=>{const el=document.getElementById('v-'+v);if(el)el.classList.add('active')});
   document.querySelectorAll('.nav-links a').forEach(a=>a.classList.toggle('active',a.dataset.v===v));
   document.getElementById('navLinks').classList.remove('open');
   window.scrollTo({top:0,behavior:'smooth'});
-  if(v==='books')renderBkGrid();
-  if(v==='stories')renderAllStories();
+  if(v==='books')renderBkGrid();if(v==='stories')renderAllStories();if(v==='profile')renderProfile();if(v==='home')updHome();
 }
 
+// ===== INIT =====
 function init(){
-  checkStreak();
-  const d=new Date().getDay()+new Date().getDate();
-  const vv=DV[d%DV.length];
-  document.getElementById('dVerse').textContent=vv.t;
-  document.getElementById('dRef').textContent=vv.r;
-  renderHomeStories();
-  renderFilterTabs();
-  renderAllStories();
-  renderBkGrid();
-  startQuiz();
+  checkStreak();checkBadges();
+  const d=new Date().getDay()+new Date().getDate();const vv=DV[d%DV.length];
+  document.getElementById('dV').textContent=vv.t;document.getElementById('dR').textContent=vv.r;
+  renderHomeStories();renderFilterTabs();renderBkGrid();startQuiz();updHome();
   document.getElementById('ham').onclick=()=>document.getElementById('navLinks').classList.toggle('open');
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 
+// ===== HOME =====
+function updHome(){
+  if(!currentUser)return;
+  const u=getUsers()[currentUser];if(!u)return;
+  // Welcome
+  document.getElementById('homeWelcome').innerHTML=`<div class="hw-row"><div class="hw-ava" style="background:${avColor(u.name)}">${initials(u.name)}</div><div class="hw-text"><h2>Welcome back, ${u.name.split(' ')[0]}</h2><p>${Object.keys(S.read).length} chapters read · ${S.streak} day streak</p></div></div>`;
+  // Continue reading
+  const rk=Object.keys(S.read);
+  if(rk.length){
+    const last=rk[rk.length-1];const bn=last.substring(0,last.lastIndexOf('_'));const ch=parseInt(last.split('_').pop());
+    const bk=AB.find(b=>b.n===bn);if(bk){
+      const nc=ch<bk.c?ch+1:ch;
+      document.getElementById('continueCard').innerHTML=`<div class="continue-card" onclick="openRd('${bn}',${nc})"><div class="cc-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div><div class="cc-info"><div class="cc-title">${bn} ${nc}</div><div class="cc-sub">${ch<bk.c?'Continue reading':'Read again'}</div></div></div>`;
+    }
+  }else{document.getElementById('continueCard').innerHTML=''}
+  // Daily challenge
+  const dc=getDC();const today=new Date().toDateString();const dd=S.lastCh===today;
+  document.getElementById('dailyCard').innerHTML=`<div class="daily-card${dd?' done':''}"><div class="dc-lbl">${dd?'Completed':'Daily Challenge'}</div><div class="dc-title">${dc.b} ${dc.ch}</div><div class="dc-btns"><button class="btn btn-w btn-sm" onclick="openRd('${dc.b}',${dc.ch})" ${dd?'disabled':''}>Read</button><span class="dc-xp">${dd?'Done':'+25 XP'}</span></div></div>`;
+  // Stats
+  document.getElementById('statsRow').innerHTML=`<div class="sr-item"><div class="sr-n">${Object.keys(S.read).length}</div><div class="sr-l">Chapters</div></div><div class="sr-item"><div class="sr-n" style="color:#C48820">${S.streak}</div><div class="sr-l">Streak</div></div><div class="sr-item"><div class="sr-n" style="color:var(--purple)">${S.xp}</div><div class="sr-l">XP</div></div><div class="sr-item"><div class="sr-n" style="color:var(--green)">${S.badges.length}</div><div class="sr-l">Badges</div></div>`;
+}
+function getDC(){const d=Math.floor(Date.now()/864e5);const chs=[{b:"Genesis",ch:1},{b:"Psalms",ch:23},{b:"John",ch:3},{b:"Matthew",ch:5},{b:"Romans",ch:8},{b:"Isaiah",ch:40},{b:"Proverbs",ch:3},{b:"Luke",ch:15},{b:"Exodus",ch:14},{b:"Revelation",ch:21}];return chs[d%chs.length]}
+function checkDC(){const dc=getDC();const k=dc.b+'_'+dc.ch;const td=new Date().toDateString();if(S.read[k]&&S.lastCh!==td){S.lastCh=td;S.chDone=(S.chDone||0)+1;save();addXP(25);toast('Challenge done! +25 XP');updHome();checkBadges()}}
+
+// ===== STORIES =====
 function storyCard(s){
-  const key=s.b+'_'+s.ch;const rd=S.read[key];
-  const catCls=["Beginnings","Patriarchs","Exodus"].includes(s.cat)?'cat-ot':["Gospel","Parables","Passion"].includes(s.cat)?'cat-nt':'cat-law';
-  return `<div class="story-c" onclick="openRd('${s.b}',${s.ch})">
-    <div class="s-top"><div class="s-ico">${ICO[s.ico]||''}</div><h3>${s.t}</h3>${rd?'<span class="s-check">'+checkSvg+'</span>':''}</div>
-    <p class="s-ref">${s.r}</p><p>${s.d}</p>
-    <span class="s-cat ${catCls}">${s.cat}</span>
-  </div>`;
+  const rd=S.read[s.b+'_'+s.ch];
+  return `<div class="story-c card-clickable" data-cat="${s.c}" onclick="openRd('${s.b}',${s.ch})"><div class="s-top"><div class="s-ico">${IC[s.i]||''}</div><h3>${s.t}</h3>${rd?'<span class="s-check">'+chkSvg+'</span>':''}</div><p class="s-ref">${s.r}</p><p>${s.d}</p><span class="s-cat">${s.c}</span></div>`;
 }
-
 function renderHomeStories(){document.getElementById('homeStories').innerHTML=ST.slice(0,6).map(storyCard).join('')}
-function renderFilterTabs(){
-  document.getElementById('filterTabs').innerHTML=categories.map(c=>`<button class="f-tab${c===curCat?' active':''}" onclick="filterCat('${c}')">${c}</button>`).join('');
-}
-function filterCat(c){curCat=c;renderFilterTabs();renderAllStories()}
-function renderAllStories(){
-  const list=curCat==='All'?ST:ST.filter(s=>s.cat===curCat);
-  document.getElementById('allStories').innerHTML=list.map(storyCard).join('');
-}
+function renderFilterTabs(){document.getElementById('filterTabs').innerHTML=CATS.map(c=>`<button class="f-tab${c===curCat?' active':''}" onclick="curCat='${c}';renderFilterTabs();renderAllStories()">${c}</button>`).join('')}
+function renderAllStories(){document.getElementById('allStories').innerHTML=(curCat==='All'?ST:ST.filter(s=>s.c===curCat)).map(storyCard).join('')}
 
+// ===== BOOKS =====
 function togT(t){curT=t;document.querySelectorAll('.t-tab').forEach(b=>b.classList.toggle('active',b.dataset.t===t));renderBkGrid()}
-function renderBkGrid(){
-  document.getElementById('bkGrid').innerHTML=BK[curT].map(b=>{
-    const rd=Object.keys(S.read).filter(k=>k.startsWith(b.n+'_')).length;
-    return `<button class="bk-btn" data-name="${b.n.toLowerCase()}" onclick="openRd('${b.n}',1)">
-      ${b.n}<span class="bk-ch">${b.c} ch${b.c>1?'s':''} ${rd?'· '+rd+' read':''}</span>
-      ${rd?'<span class="bk-dot"></span>':''}
-    </button>`;
-  }).join('');
-}
+function renderBkGrid(){document.getElementById('bkGrid').innerHTML=BK[curT].map(b=>{const rd=Object.keys(S.read).filter(k=>k.startsWith(b.n+'_')).length;return `<button class="bk-btn" data-name="${b.n.toLowerCase()}" onclick="openRd('${b.n}',1)">${b.n}<span class="bk-ch">${b.c} ch${b.c>1?'s':''} ${rd?'· '+rd:''}</span>${rd?'<span class="bk-dot"></span>':''}</button>`}).join('')}
 function filterBk(){const q=document.getElementById('bSearch').value.toLowerCase();document.querySelectorAll('.bk-btn').forEach(b=>b.style.display=b.dataset.name.includes(q)?'':'none')}
 
-function getBk(name){return[...BK.old,...BK.new].find(b=>b.n===name)}
+// ===== READER =====
 function openRd(name,ch){
-  curBk=getBk(name);if(!curBk)return;curCh=ch;go('reader');
+  curBk=AB.find(b=>b.n===name);if(!curBk)return;curCh=ch;go('reader');
   document.getElementById('crumb').innerHTML=`<a onclick="go('books')">Books</a> / <span>${curBk.n}</span>`;
   document.getElementById('rTitle').textContent=curBk.n+' '+curCh;
+  // Chapter pills
   const pp=document.getElementById('chPills');pp.innerHTML='';
+  const many=curBk.c>40;pp.classList.toggle('expanded',!many);
+  document.getElementById('chExpand').style.display=many?'':'none';
   for(let i=1;i<=curBk.c;i++){const p=document.createElement('button');const k=curBk.n+'_'+i;p.className='ch-p'+(i===ch?' active':'')+(S.read[k]?' read':'');p.textContent=i;p.onclick=()=>loadCh(i);pp.appendChild(p)}
   loadCh(ch);
 }
+function expandCh(){document.getElementById('chPills').classList.add('expanded');document.getElementById('chExpand').style.display='none'}
+
 async function loadCh(ch){
   curCh=ch;document.getElementById('rTitle').textContent=curBk.n+' '+ch;
   document.querySelectorAll('.ch-p').forEach((p,i)=>p.classList.toggle('active',i+1===ch));
   document.getElementById('prevB').disabled=ch<=1;document.getElementById('nextB').disabled=ch>=curBk.c;
-  const k=curBk.n+'_'+ch;const rd=S.read[k];const mb=document.getElementById('markB');
-  mb.textContent=rd?'Read':'Mark Read';mb.classList.toggle('done',!!rd);
+  const k=curBk.n+'_'+ch;const rd=S.read[k];
+  document.getElementById('markB').textContent=rd?'Read':'Mark Read';document.getElementById('markB').classList.toggle('done',!!rd);
+  const mt=document.getElementById('markTop');mt.className='r-tbtn'+(rd?' active':'');
   document.getElementById('compPop').classList.remove('show');
   if(cache[k]){renderV(cache[k]);return}
   document.getElementById('scrBody').innerHTML='<div class="r-loader"><div class="dot-l"><span></span><span></span><span></span></div></div>';
   try{const r=await fetch(`https://bible-api.com/${curBk.n.replace(/ /g,'+')}+${ch}?translation=kjv`);if(!r.ok)throw 0;const d=await r.json();cache[k]=d.verses;renderV(d.verses)}
-  catch{document.getElementById('scrBody').innerHTML=`<div style="text-align:center;padding:2rem;color:var(--ink3)"><p>Could not load chapter.</p><button class="btn btn-w" style="margin-top:.8rem" onclick="loadCh(${ch})">Retry</button></div>`}
+  catch{document.getElementById('scrBody').innerHTML=`<div style="text-align:center;padding:2rem;color:var(--ink3)"><p>Could not load.</p><button class="btn btn-w" onclick="loadCh(${ch})">Retry</button></div>`}
 }
-function renderV(vs){document.getElementById('scrBody').innerHTML=vs.map(v=>`<p class="verse"><span class="vn">${v.verse}</span>${v.text.trim()}</p>`).join('')}
-function markRead(){const k=curBk.n+'_'+curCh;if(S.read[k])return;S.read[k]=true;save();addXP(10);checkStreak();document.getElementById('compPop').classList.add('show');document.getElementById('markB').textContent='Read';document.getElementById('markB').classList.add('done');document.querySelectorAll('.ch-p')[curCh-1]?.classList.add('read');toast('+10 XP — Chapter complete!')}
-function chDelta(d){const n=curCh+d;if(n>=1&&n<=curBk.c){loadCh(n);window.scrollTo({top:0,behavior:'smooth'})}}
+function renderV(vs){
+  document.getElementById('scrBody').innerHTML=vs.map(v=>`<p class="verse" onclick="openShare(this,'${curBk.n} ${curCh}:${v.verse}')"><span class="vn">${v.verse}</span>${v.text.trim()}</p>`).join('');
+  renderRelated();
+}
+function markRead(){const k=curBk.n+'_'+curCh;if(S.read[k])return;S.read[k]=true;save();addXP(10);checkStreak();document.getElementById('compPop').classList.add('show');document.getElementById('markB').textContent='Read';document.getElementById('markB').classList.add('done');document.getElementById('markTop').classList.add('active');document.querySelectorAll('.ch-p')[curCh-1]?.classList.add('read');toast('+10 XP');checkDC();checkPlanProg();checkBadges()}
+function chD(d){const n=curCh+d;if(n>=1&&n<=curBk.c){loadCh(n);window.scrollTo({top:0,behavior:'smooth'})}}
+function setFontSize(v){document.documentElement.style.setProperty('--fs',v+'px')}
 
+function renderRelated(){
+  const rel=ST.filter(s=>s.b===curBk.n||ST.find(x=>x.b===curBk.n&&x.c===s.c)).filter(s=>!(s.b===curBk.n&&s.ch===curCh)).slice(0,4);
+  document.getElementById('relStories').innerHTML=rel.length?`<div class="related-sec"><h3>Related Stories</h3><div class="related-cards">${rel.map(s=>`<div class="rel-card" onclick="openRd('${s.b}',${s.ch})"><h4>${s.t}</h4><div class="rc-ref">${s.r}</div></div>`).join('')}</div></div>`:'';
+}
+
+// ===== SHARE & BOOKMARK =====
+let shareRef='';
+function openShare(el,ref){
+  const txt=el.textContent.replace(/^\d+/,'').trim();shareRef=ref;
+  document.getElementById('stV').textContent='"'+txt+'"';document.getElementById('stR').textContent='— '+ref+' (KJV)';
+  document.getElementById('shareTip').classList.add('show');
+}
+function closeShare(){document.getElementById('shareTip').classList.remove('show')}
+function copyVerse(){const t=document.getElementById('stV').textContent+'\n— '+document.getElementById('stR').textContent;navigator.clipboard.writeText(t).then(()=>{toast('Copied!');closeShare()}).catch(()=>toast('Failed'))}
+function shareNative(){const t=document.getElementById('stV').textContent+'\n— '+document.getElementById('stR').textContent;if(navigator.share)navigator.share({text:t}).then(closeShare).catch(()=>{});else copyVerse()}
+function bookmarkVerse(){
+  const v=document.getElementById('stV').textContent;const r=document.getElementById('stR').textContent;
+  if(S.bookmarks.find(b=>b.r===r)){toast('Already bookmarked');closeShare();return}
+  S.bookmarks.push({v,r,date:Date.now()});save();toast('Bookmarked!');closeShare();
+}
+
+
+// ===== QUIZ =====
 function startQuiz(){quiz={qs:[...QZ].sort(()=>Math.random()-.5).slice(0,7),ci:0,sc:0,done:false};renderQ()}
 function renderQ(){
   const box=document.getElementById('quizBox');if(quiz.ci>=quiz.qs.length){renderQR();return}
   const q=quiz.qs[quiz.ci];const L=['A','B','C','D'];
-  box.innerHTML=`<div class="q-card"><div class="q-progress">${quiz.qs.map((_,i)=>`<div class="q-dot ${i<quiz.ci?'done':i===quiz.ci?'cur':''}"></div>`).join('')}</div><div class="q-num">Question ${quiz.ci+1} of ${quiz.qs.length}</div><div class="q-text">${q.q}</div><div class="q-opts" id="qOpts">${q.o.map((o,i)=>`<div class="q-opt" onclick="ansQ(${i})"><div class="q-let">${L[i]}</div><span>${o}</span></div>`).join('')}</div><div class="q-fb" id="qFb"></div><button class="q-next" id="qNext" onclick="nextQ()">Continue →</button></div>`;
+  const tpLabel={mc:'Multiple Choice',who:'Who Said This?',fill:'Fill in the Blank'}[q.tp];
+  let qText=q.q;if(q.tp==='fill')qText=q.q.replace('_____','<span class="q-blank">_____</span>');
+  box.innerHTML=`<div class="q-card"><div class="q-progress">${quiz.qs.map((_,i)=>`<div class="q-dot ${i<quiz.ci?'done':i===quiz.ci?'cur':''}"></div>`).join('')}</div><div class="q-num">Question ${quiz.ci+1} of ${quiz.qs.length}</div><div class="q-type">${tpLabel}</div><div class="q-text">${qText}</div><div class="q-opts">${q.o.map((o,i)=>`<div class="q-opt" onclick="ansQ(${i})"><div class="q-let">${L[i]}</div><span>${o}</span></div>`).join('')}</div><div class="q-fb" id="qFb"></div><button class="q-next" id="qN" onclick="quiz.ci++;quiz.done=false;renderQ()">Continue →</button></div>`;
 }
 function ansQ(i){
-  if(quiz.done)return;quiz.done=true;const q=quiz.qs[quiz.ci];const opts=document.querySelectorAll('.q-opt');const fb=document.getElementById('qFb');
-  opts.forEach((o,j)=>{o.classList.add('off');if(j===q.a)o.classList.add('correct');if(j===i&&i!==q.a)o.classList.add('wrong')});
+  if(quiz.done)return;quiz.done=true;const q=quiz.qs[quiz.ci];const fb=document.getElementById('qFb');
+  document.querySelectorAll('.q-opt').forEach((o,j)=>{o.classList.add('off');if(j===q.a)o.classList.add('correct');if(j===i&&i!==q.a)o.classList.add('wrong')});
   if(i===q.a){quiz.sc++;addXP(5);fb.className='q-fb show yes';fb.textContent='Correct! ('+q.v+')';toast('+5 XP')}
-  else{fb.className='q-fb show no';fb.textContent='The answer was: '+q.o[q.a]+' ('+q.v+')'}
-  document.getElementById('qNext').classList.add('show');
+  else{fb.className='q-fb show no';fb.textContent='Answer: '+q.o[q.a]+' ('+q.v+')'}
+  document.getElementById('qN').classList.add('show');
 }
-function nextQ(){quiz.ci++;quiz.done=false;renderQ()}
 function renderQR(){
-  const s=quiz.sc,n=quiz.qs.length,p=Math.round(s/n*100);
-  if(s>S.best){S.best=s;save();updB()}
-  document.getElementById('quizBox').innerHTML=`<div class="q-card"><div class="q-result"><div class="qr-i">${ICO.trophy}</div><div class="qr-t">${p>=85?'Amazing!':p>=60?'Well Done!':p>=40?'Good Try!':'Keep Studying!'}</div><div class="qr-s">${s} out of ${n} correct</div><div class="qr-xp">+${s*5} XP earned</div><div class="qr-btns"><button class="btn btn-w" onclick="startQuiz()">Play Again</button><button class="btn btn-o" onclick="go('home')">Home</button></div></div></div>`;
+  const s=quiz.sc,n=quiz.qs.length,p=Math.round(s/n*100);if(s>S.best){S.best=s;save();checkBadges()}
+  document.getElementById('quizBox').innerHTML=`<div class="q-card"><div class="q-result"><div style="margin-bottom:.3rem">${IC.trophy}</div><div class="qr-t">${p>=85?'Amazing!':p>=60?'Well Done!':p>=40?'Good Try!':'Keep Studying!'}</div><div class="qr-s">${s}/${n} correct</div><div class="qr-xp">+${s*5} XP</div><div style="display:flex;gap:.5rem;justify-content:center"><button class="btn btn-w" onclick="startQuiz()">Again</button><button class="btn btn-o" onclick="go('home')">Home</button></div></div></div>`;
 }
 
-init();
+// ===== PROFILE (plans, badges, progress, bookmarks, settings) =====
+function renderProfile(){
+  if(!currentUser)return;const u=getUsers()[currentUser];if(!u)return;
+  document.getElementById('pAva').style.background=avColor(u.name);document.getElementById('pAva').textContent=initials(u.name);
+  document.getElementById('pName').textContent=u.name;document.getElementById('pEmail').textContent=currentUser;
+  document.getElementById('pJoin').textContent='Joined '+new Date(u.joined).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  document.getElementById('pStats').innerHTML=`<div class="ps"><div class="ps-n">${Object.keys(S.read).length}</div><div class="ps-l">Chapters</div></div><div class="ps"><div class="ps-n" style="color:#C48820">${S.streak}</div><div class="ps-l">Streak</div></div><div class="ps"><div class="ps-n" style="color:var(--purple)">${S.xp}</div><div class="ps-l">XP</div></div><div class="ps"><div class="ps-n" style="color:var(--green)">${S.badges.length}</div><div class="ps-l">Badges</div></div>`;
+  document.getElementById('editNameDesc').textContent=u.name;
+  document.getElementById('darkToggle').classList.toggle('on',!!S.darkMode);
+  renderPlansArea();renderBadgesG();renderPmap();renderBookmarks();
+}
+
+// Plans
+function renderPlansArea(){
+  document.getElementById('plansArea').innerHTML=`<div class="plan-cards">${PLANS.map(p=>{
+    const prog=S.planProg[p.id]||[];const pct=Math.round(prog.length/p.days.length*100);
+    return `<div class="plan-card" onclick="openPlanDetail('${p.id}')"><div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem"><div style="width:28px;height:28px">${IC[p.ico]||''}</div><h4>${p.title}</h4></div><div class="pc-d">${p.desc}</div><div class="pc-m">${p.days.length} days · ${pct}%</div><div class="pc-bar"><div class="pc-fill" style="width:${pct}%"></div></div></div>`;
+  }).join('')}</div>`;
+}
+function openPlanDetail(id){
+  const p=PLANS.find(x=>x.id===id);if(!p)return;const prog=S.planProg[id]||[];const next=prog.length;
+  document.getElementById('plansArea').innerHTML=`<div><button class="btn btn-o btn-sm" onclick="renderPlansArea()" style="margin-bottom:1rem">&larr; All Plans</button><h4 style="font-family:var(--fd);font-size:1.2rem;color:var(--wine);margin-bottom:.3rem">${p.title}</h4><p style="font-size:.78rem;color:var(--ink2);margin-bottom:1rem">${p.desc}</p>${p.days.map((d,i)=>{const done=prog.includes(i);return `<div class="plan-day" onclick="openRd('${d.b}',${d.ch})"><div class="pd-num${done?' done':i===next?' today':''}">${done?'✓':i+1}</div><div><div class="pd-title">${d.t}</div><div class="pd-ref">${d.b} ${d.ch}</div></div></div>`}).join('')}</div>`;
+}
+function checkPlanProg(){
+  PLANS.forEach(p=>{const prog=S.planProg[p.id]||[];p.days.forEach((d,i)=>{if(S.read[d.b+'_'+d.ch]&&!prog.includes(i))prog.push(i)});S.planProg[p.id]=prog;
+  if(prog.length===p.days.length&&!S.planProg[p.id+'_d']){S.planProg[p.id+'_d']=true;S.plansDone=(S.plansDone||0)+1;addXP(50);toast('Plan done: '+p.title+'! +50 XP')}});save();
+}
+
+// Badges
+function renderBadgesG(){
+  document.getElementById('badgesG').innerHTML=BADGES.map(b=>{
+    const u=S.badges.includes(b.id);
+    return `<div class="bdg ${u?'unlocked':'locked'}" onclick="showBdg('${b.id}')"><div class="bdg-ico">${IC[b.i]||''}</div><div class="bdg-n">${b.n}</div><div class="bdg-d">${b.d}</div></div>`;
+  }).join('');
+}
+function showBdg(id){
+  const b=BADGES.find(x=>x.id===id);if(!b)return;const u=S.badges.includes(id);
+  document.getElementById('bmIco').innerHTML=IC[b.i]||'';document.getElementById('bmN').textContent=b.n;document.getElementById('bmD').textContent=b.d;
+  const s=document.getElementById('bmS');s.textContent=u?'Unlocked':'Locked';s.className='bm-status '+(u?'bm-unlocked':'bm-locked');
+  document.getElementById('bdgModal').classList.add('show');
+}
+
+// Progress map — all 66 books
+function renderPmap(){
+  const total=AB.reduce((s,b)=>s+b.c,0);const read=Object.keys(S.read).length;
+  document.getElementById('pmapSum').textContent=`${read} of ${total} chapters (${Math.round(read/total*100)}%)`;
+  document.getElementById('pmapBody').innerHTML=AB.map(b=>{
+    const rd=Object.keys(S.read).filter(k=>k.startsWith(b.n+'_')).length;const pct=Math.round(rd/b.c*100);
+    return `<div class="pmap-book"><span class="pm-n">${b.n}</span><div class="pm-bar"><div class="pm-fill" style="width:${pct}%"></div></div><span class="pm-pct">${pct}%</span></div>`;
+  }).join('');
+}
+
+// Bookmarks
+function renderBookmarks(){
+  const bms=S.bookmarks||[];
+  document.getElementById('bmArea').innerHTML=bms.length?`<div class="bm-list">${bms.map((b,i)=>`<div class="bm-item"><div style="flex:1"><div class="bm-text">${b.v}</div><span class="bm-ref">${b.r}</span></div><button class="bm-del" onclick="event.stopPropagation();S.bookmarks.splice(${i},1);save();renderBookmarks()">×</button></div>`).join('')}</div>`:'<p style="font-size:.78rem;color:var(--ink3)">Click any verse while reading to bookmark it.</p>';
+}
+
+// Settings
+function toggleDark(){
+  S.darkMode=!S.darkMode;save();
+  document.documentElement.setAttribute('data-theme',S.darkMode?'dark':'');
+  document.getElementById('darkToggle').classList.toggle('on',S.darkMode);
+}
+function editName(){
+  const name=prompt('Enter new name:');if(!name||!name.trim())return;
+  const u=getUsers();u[currentUser].name=name.trim();saveUsers(u);updNav();renderProfile();toast('Name updated!');
+}
+
+// ===== START =====
+checkAutoLogin();
 </script>
 </body>
 </html>
